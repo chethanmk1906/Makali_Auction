@@ -447,4 +447,10 @@
       setTimeout(function () { handleSession(session); }, 0);
     }
   });
+  window.setInterval(function () {
+    if (!document.hidden) window.syncPull();
+  }, 5000);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) window.syncPull();
+  });
 })();
