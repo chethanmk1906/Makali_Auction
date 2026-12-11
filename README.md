@@ -6,21 +6,18 @@ Static web app for the MPL auction, teams, match table, and live scoring. Existi
 
 1. In Supabase, open **SQL Editor** and run the complete `supabase-schema.sql` file. Re-run it after schema updates.
 2. In **Authentication → Providers**, enable email/password sign-in.
-3. In **Authentication → Users**, create the organizer account with an email and password. Do not share the password or add it to this repository.
-4. Add the account email to the organizer allowlist:
+3. In **Authentication → Users**, create these two users and mark them confirmed (use the dashboard's auto-confirm option), choosing a strong, new password for each:
+   - Organizer: `mpl-auction-organizer@example.com`
+   - Scorer: `mpl-auction-scorer@example.com`
 
-   ```sql
-   insert into public.auction_organizers (email)
-   values (lower('organizer@example.com'))
-   on conflict (email) do nothing;
-   ```
-
+   These are internal sign-in identifiers, not addresses to enter in the app or use as inboxes. Email delivery is not required.
+4. The schema adds these two accounts to separate role allowlists. The organizer can manage auction data; the scorer can save match schedules and scores. The scorer cannot read full Aadhaar values or edit auction/player data.
 5. `supabase-config.js` contains the project URL and public publishable key. These are browser configuration, not passwords. Never put a `service_role` key in this file or in GitHub.
-6. On the Auction or Score & Schedule login screen, enter the full Supabase email in the existing user-name field and the account password. This allowlisted account enables both organizer and scoring controls.
+6. On the Auction login screen, enter username `MPL_AUCTION` and the organizer account password. On Score & Schedule, enter username `MAKALI` and the scorer account password. Do not enter the internal email identifiers in the app.
 
-The first approved organizer login imports that browser's existing local auction state only if the Supabase state is empty. Sign in from the browser that has the data you want to keep. Later, Supabase is the shared source of truth.
+The login usernames are mapped to Supabase Auth accounts; passwords are verified by Supabase and are not stored in the public page. The first organizer login imports that browser's existing local auction state only if the Supabase state is empty. Sign in from the browser that has the data you want to keep. Later, Supabase is the shared source of truth.
 
-Public visitors can view shared auction information and submit players. Public state reads expose only the last four Aadhaar digits; full Aadhaar values and organizer writes require the allowlisted account. Player submissions use a validating database function and are immediately available to everyone.
+Public visitors can view shared auction information and submit players. Public state reads expose only the last four Aadhaar digits; full Aadhaar values and auction/player edits are organizer-only, while scoring access is limited to match schedules and results. Player submissions use a validating database function and are immediately available to everyone.
 
 ## Deploy with GitHub Pages
 
