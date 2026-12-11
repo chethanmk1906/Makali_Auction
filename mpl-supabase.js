@@ -5,7 +5,11 @@
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
       })
     : null;
-  var authorized = false;
+  var activeRole = null;
+  var loginAccounts = {
+    organizer: { username: "MPL_AUCTION", email: "mpl-auction-organizer@example.com" },
+    scorer: { username: "MAKALI", email: "mpl-auction-scorer@example.com" }
+  };
   var applying = false;
   var dirty = false;
   var pushing = false;
@@ -31,9 +35,9 @@
   }
 
   function setRoles(value) {
-    authorized = value;
-    window.ORG = value;
-    window.SCLOG = value;
+    activeRole = value;
+    window.ORG = value === "organizer";
+    window.SCLOG = value === "scorer";
     if (typeof window.render === "function") window.render();
   }
 
@@ -72,9 +76,13 @@
     setStatus("ok");
   }
 
-  function readState(asOrganizer) {
+  function readState(forRole) {
     if (!client) return Promise.reject(new Error("Supabase client or project configuration is unavailable."));
-    var rpc = asOrganizer ? "get_organizer_auction_state" : "get_public_auction_state";
+    var rpc = forRole === "organizer"
+      ? "get_organizer_auction_state"
+      : forRole === "scorer"
+        ? "get_scorer_auction_state"
+        : "get_public_auction_state";
     return client.rpc(rpc).then(function (result) {
       if (result.error) throw result.error;
       if (!result.data || typeof result.data !== "object") {
@@ -87,11 +95,11 @@
   function pullState() {
     if (!client || dirty || pushing) return Promise.resolve(false);
     setStatus("pending");
-    return readState(authorized).then(function (remote) {
+    return readState(activeRole).then(function (remote) {
       var remoteData = remote.data || {};
       var version = Number(remote.version) || 0;
       if (version === 0 && isEmpty(remoteData)) {
-        if (authorized) {
+        if (activeRole === "organizer") {
           var local = currentData();
           lastData = {};
           dirty = true;
@@ -126,20 +134,31 @@
   }
 
   function pushState(snapshot) {
-    if (!client || !authorized) return Promise.reject(new Error("Organizer sign-in is required to save shared auction changes."));
+    if (!client || !activeRole) return Promise.reject(new Error("Sign-in is required to save shared auction changes."));
     if (pushing) {
       dirty = true;
       return Promise.resolve(false);
     }
     var now = snapshot || currentData();
     var changes = changedData(now);
+    if (activeRole === "scorer") {
+      var restricted = Object.keys(changes).filter(function (key) {
+        return key !== "fx" && key !== "sc";
+      });
+      if (restricted.length) {
+        return Promise.reject(new Error("Scoring accounts can only save match schedules and scores. Sign in as the organiser to edit auction data."));
+      }
+    }
     if (Object.keys(changes).length === 0) {
       dirty = false;
       return Promise.resolve(true);
     }
     pushing = true;
     setStatus("pending");
-    return client.rpc("merge_organizer_auction_state", { changes: changes }).then(function (result) {
+    var mergeRpc = activeRole === "organizer"
+      ? "merge_organizer_auction_state"
+      : "merge_scorer_auction_state";
+    return client.rpc(mergeRpc, { changes: changes }).then(function (result) {
       if (result.error) throw result.error;
       lastVersion = Number(result.data) || lastVersion + 1;
       lastData = clone(now);
@@ -162,7 +181,7 @@
   }
 
   function schedulePush(delay) {
-    if (!authorized || applying) return;
+    if (!activeRole || applying) return;
     dirty = true;
     clearTimeout(pushTimer);
     pushTimer = setTimeout(function () {
@@ -177,58 +196,78 @@
     var userField = document.getElementById(role === "scorer" ? "slu" : "alu");
     var passField = document.getElementById(role === "scorer" ? "slp" : "alp");
     var message = document.getElementById(role === "scorer" ? "slm" : "alm");
-    var email = userField.value.trim().toLowerCase();
+    var username = userField.value.trim().toUpperCase();
     var password = passField.value;
+    var account = loginAccounts[role];
     message.textContent = "";
     if (!client) {
       message.textContent = "Supabase is not configured or its client library did not load.";
       return;
     }
-    if (email.indexOf("@") < 1) {
-      message.textContent = "Enter the full email address for your Supabase account.";
+    if (!account || username !== account.username) {
+      message.textContent = role === "organizer"
+        ? "Enter the organiser user name."
+        : "Enter the scorer user name.";
       return;
     }
-    client.auth.signInWithPassword({ email: email, password: password }).then(function (result) {
+    client.auth.signInWithPassword({ email: account.email, password: password }).then(function (result) {
       if (result.error) throw result.error;
       passField.value = "";
       userField.value = "";
       document.getElementById(role === "scorer" ? "slus" : "alus").checked = false;
       userField.type = "password";
-      return authorize(result.data.session, message);
+      return authorize(result.data.session, message, role);
     }).catch(function (error) {
       message.textContent = messageOf(error);
     });
   }
 
-  function authorize(session, message) {
+  function authorize(session, message, expectedRole) {
     if (!session) {
-      setRoles(false);
+      setRoles(null);
       return pullState();
     }
     setStatus("pending");
-    return readState(true).then(function (remote) {
-      setRoles(true);
-      if (message) message.textContent = "";
-      try {
-        sessionStorage.removeItem("mpl_org");
-        sessionStorage.removeItem("mpl_sc");
-      } catch (e) {}
-      if (Number(remote.version) === 0 && isEmpty(remote.data)) {
-        lastData = {};
-        lastVersion = 0;
-        dirty = true;
-        return pushState(currentData()).then(function () {
-          initialized = true;
-          return true;
-        });
+    return client.rpc("get_auction_role").then(function (result) {
+      if (result.error) throw result.error;
+      var accountRole = result.data;
+      if (accountRole !== "organizer" && accountRole !== "scorer") {
+        throw new Error("This Supabase account has no auction role. Run the updated schema and create the matching account.");
       }
-      applyRemote(remote.data || {}, remote.version);
-      initialized = true;
-      return true;
+      if (expectedRole && accountRole !== expectedRole) {
+        throw new Error("This account is not enabled for this login. Use the matching Auction or Score & Schedule credentials.");
+      }
+      return readState(accountRole).then(function (remote) {
+        setRoles(accountRole);
+        if (message) message.textContent = "";
+        try {
+          sessionStorage.removeItem("mpl_org");
+          sessionStorage.removeItem("mpl_sc");
+        } catch (e) {}
+        if (Number(remote.version) === 0 && isEmpty(remote.data)) {
+          if (accountRole !== "organizer") {
+            lastData = {};
+            lastVersion = 0;
+            initialized = true;
+            setStatus("ok");
+            return true;
+          }
+          lastData = {};
+          lastVersion = 0;
+          dirty = true;
+          return pushState(currentData()).then(function () {
+            initialized = true;
+            return true;
+          });
+        }
+        applyRemote(remote.data || {}, remote.version);
+        initialized = true;
+        return true;
+      });
     }).catch(function (error) {
-      if (/organizer access required/i.test(messageOf(error))) {
-        setRoles(false);
-        if (message) message.textContent = "This Supabase account is not authorized. Add its email to auction_organizers.";
+      setRoles(null);
+      if (/access required/i.test(messageOf(error))) {
+        if (message) message.textContent = "This Supabase account is not authorized for that role. Check the Supabase role allowlists.";
         return pullState();
       }
       if (message) message.textContent = messageOf(error);
@@ -239,14 +278,14 @@
 
   function handleSession(session) {
     if (!session) {
-      setRoles(false);
+      setRoles(null);
       return pullState().catch(function () {});
     }
     return authorize(session).catch(function () {});
   }
 
   function reauthenticate(password) {
-    if (!client || !authorized) return Promise.reject(new Error("Organizer sign-in is required."));
+    if (!client || !activeRole) return Promise.reject(new Error("Sign-in is required."));
     return client.auth.getSession().then(function (result) {
       if (result.error) throw result.error;
       var user = result.data.session && result.data.session.user;
@@ -262,7 +301,7 @@
     if (!client) return;
     client.auth.signOut().then(function (result) {
       if (result.error) throw result.error;
-      setRoles(false);
+      setRoles(null);
       document.getElementById("pw").classList.add("hide");
       document.getElementById("alu").value = "";
       document.getElementById("alp").value = "";
@@ -360,7 +399,7 @@
   }
 
   window.MPLSupabase = {
-    authenticated: function () { return authorized; },
+    authenticated: function () { return !!activeRole; },
     login: login,
     logout: logout,
     reauthenticate: reauthenticate
@@ -381,8 +420,8 @@
       document.getElementById("dbm").textContent = "Connection failed: " + messageOf(error);
     });
   };
-  document.getElementById("alu").placeholder = "Supabase account email";
-  document.getElementById("slu").placeholder = "Supabase account email";
+  document.getElementById("alu").placeholder = "MPL_AUCTION";
+  document.getElementById("slu").placeholder = "MAKALI";
 
   if (!client) {
     setStatus("err");
