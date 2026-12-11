@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MPL Auction</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3a8a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MPL Auction">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+
+<style>
+:root{--bgp:#e3edff;--bga:#fff0d4;--bgf:#eee2ff;--card:#fff;--inp:#f6f7f9;--tx:#1d2330;--mu:#5f6779;--bd:#c9cfdb;--ac:#2f5fd0;--act:#fff;--ok:#1d8a4e;--er:#c0392b;--chip:#e6ecfa}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bgp:#162038;--bga:#3a2d14;--bgf:#2a1f40;--card:#1d222b;--inp:#14171d;--tx:#e8ebf1;--mu:#98a1b3;--bd:#3b4352;--ac:#6d93ee;--act:#10131a;--ok:#4cc486;--er:#ff7b6b;--chip:#2a3347}}
+:root[data-theme="dark"]{--bgp:#162038;--bga:#3a2d14;--bgf:#2a1f40;--card:#1d222b;--inp:#14171d;--tx:#e8ebf1;--mu:#98a1b3;--bd:#3b4352;--ac:#6d93ee;--act:#10131a;--ok:#4cc486;--er:#ff7b6b;--chip:#2a3347}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;color:var(--tx);font:15px/1.4 Arial,Helvetica,sans-serif;background:var(--bgc,var(--bgp))}
+body[data-tab="p"]{--bgc:var(--bgp)}body[data-tab="a"]{--bgc:#e8b09c;color:#3d1a1a}body[data-tab="f"]{--bgc:#177a40;color:#fff}body[data-tab="m"]{--bgc:#243a8f;color:#fff}
+.w{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:0 0 12px}h2{font-size:15px;margin:0 0 10px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{padding:9px 16px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--ac);color:var(--act);border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.g{grid-template-columns:1fr}}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--inp);color:var(--tx);font:inherit}
+textarea{min-height:90px}
+label{display:block;font-size:12px;color:var(--mu);margin:8px 0 3px}
+.btn{padding:9px 14px;border:0;border-radius:8px;background:var(--ac);color:var(--act);cursor:pointer;font:inherit;margin-top:8px}
+.btn.s{background:transparent;color:var(--ac);border:1px solid var(--ac)}.btn.ok{background:var(--ok)}
+.sg{list-style:none;margin:8px 0 0;padding:0;height:420px;overflow:auto;border:1px solid var(--bd);border-radius:10px;background:var(--inp)}
+.sg li{height:58px;padding:0 12px;border-bottom:1px solid var(--bd);display:flex;gap:12px;align-items:center;cursor:pointer;background:var(--card)}
+.sg li:hover{background:var(--chip)}
+.sg li.sp{padding:0;border:0;cursor:default;background:transparent}
+.av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--ac);color:var(--act);display:flex;align-items:center;justify-content:center;font-weight:bold}
+.nm{flex:1;min-width:0;display:flex;flex-direction:column}
+.nm b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm small{color:var(--mu);font-size:13px;letter-spacing:.5px}
+.nid{color:var(--mu);font-size:12px}
+.go{color:var(--ac);font-size:13px;white-space:nowrap}
+.chip{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--chip);color:var(--tx)}
+.mu{color:var(--mu);font-size:13px}.sel{font-size:22px;font-weight:bold;margin:4px 0}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:left;font-size:14px}th{color:var(--mu);font-weight:normal}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.teams .card{margin:0}.teams ol{margin:6px 0 0;padding-left:20px}.teams li{margin-bottom:8px}
+.teams .an{font-size:13px}
+.teams .card{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);color:#fff;padding:18px;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.teams h2{font-size:22px;color:#fff;margin:0 0 12px;padding:12px 14px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.teams h2 .tc{font-size:13px;font-weight:normal;background:rgba(0,0,0,.2);padding:4px 10px;border-radius:999px}
+.pr{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.25)}
+.pr:last-child{border:0}
+.pl{display:flex;justify-content:space-between;gap:12px;align-items:baseline;width:100%}
+.pn{font-size:18px;font-weight:bold;color:#fff}
+.pa{font-size:16px;letter-spacing:1px;color:#fff;white-space:nowrap}
+.pp{font-size:13px;color:rgba(255,255,255,.8);margin-top:3px}
+.empty{color:rgba(255,255,255,.75);padding:8px 0}
+.bud{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:8px 10px;margin-bottom:8px;background:rgba(0,0,0,.22);border-radius:8px;color:#fff}
+.ib{background:#ffd54a;color:#4a3500;font-weight:bold;font-size:12px;letter-spacing:1px;padding:3px 10px;border-radius:999px}
+.ir{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #efe3c3}
+.edp{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-bottom:12px}
+.eb{display:grid;gap:5px;padding:8px;background:rgba(0,0,0,.22);border-radius:8px}
+.tt{display:flex;flex-direction:column;line-height:1.2}
+.tt .ow{font-size:16px;font-weight:normal;opacity:.95;margin-top:3px}
+.mu2{color:rgba(255,255,255,.82);font-size:13px}
+#m .card{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);color:#fff}
+#m h2{color:#fff;font-size:18px}
+#m label{color:rgba(255,255,255,.88)}
+#m th{color:rgba(255,255,255,.8)}#m td{color:#fff;border-bottom-color:rgba(255,255,255,.2)}
+#m input,#m select{background:#fff;color:#111827}
+#mmsg{color:#ffe08a;margin:6px 0 8px}
+.g2{display:grid;grid-template-columns:3fr 2fr;gap:14px}@media(max-width:800px){.g2{grid-template-columns:1fr}}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:middle;border:1px solid rgba(255,255,255,.8)}
+.rdh{font-weight:bold;margin:14px 0 4px;color:#ffe08a}
+.fr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.2);flex-wrap:wrap}
+.fn{color:rgba(255,255,255,.8);font-size:13px;width:70px}.fv{flex:1;min-width:180px;font-weight:bold}.fr select{width:auto;min-width:160px}
+.top{background:#ffd54a;color:#4a3500;font-size:11px;font-weight:bold;padding:2px 8px;border-radius:999px;margin-left:6px;white-space:nowrap}
+.sm{padding:10px;background:rgba(0,0,0,.25);border-radius:10px;margin-bottom:10px;line-height:1.7}
+.tt .tn{font-size:28px;font-weight:bold}
+.bar .btn,.rmt{background:#fff;color:#0f4d29;font-weight:bold;margin:0 8px 10px 0;width:210px;height:44px;padding:0 10px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.2}
+.rmt{width:100%;margin:10px 0 0;background:rgba(255,255,255,.92);color:#7a1d1d}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;z-index:80;max-width:90vw;font-size:14px}
+#svm{color:#fff;font-size:14px;margin-bottom:10px;min-height:20px}
+body[data-tab="p"]{--bgc:#fbf1d6;color:#3b2f1d}
+#p .card{background:#fffaf0;border:1px solid #e6d8b0;color:#3b2f1d;box-shadow:0 3px 10px rgba(120,90,30,.15)}
+#p h2,#p .sel,#p .nm b{color:#3b2f1d}
+#p .mu,#p label,#p .nm small,#p .nid{color:#7a6a4a}
+#p .sg{background:#fff;border-color:#e6d8b0}
+#p .sg li{background:transparent;color:#3b2f1d;border-bottom-color:#efe3c3}
+#p .sg li:hover{background:#fdf0cc}
+#p .sg li.sp:hover{background:transparent}
+#p .av{background:#c8923a;color:#fff}
+#p .go{color:#a35f12;font-weight:bold}
+#p .chip{background:#f1e4bd;color:#3b2f1d}
+#p .btn{background:#c8923a;color:#fff;font-weight:bold}
+#p .btn.s{background:transparent;color:#a35f12;border:1px solid #c8923a}
+#p #msg{color:#b3261e}#p #msg.ok{color:#1d7a42}
+#a .card{background:#fff3ee;border:1px solid #d9937c;color:#3d1a1a;box-shadow:0 3px 10px rgba(150,40,40,.12)}
+#a h2,#a .sel,#a .nm b,#a td{color:#3d1a1a}
+#a .mu,#a label,#a th,#a .nm small,#a .nid{color:#7a4a4a}
+#a th,#a td{border-bottom-color:#f0cccc}
+#a input,#a select{background:#fff;color:#3d1a1a;border-color:#e3b4b4}
+#a .sg{background:#fff;border-color:#f0b8b8}
+#a .sg li{background:#fff;color:#3d1a1a;border-bottom-color:#f6dada}
+#a .sg li:hover{background:#ffeaea}
+#a .sg li.sp{background:transparent}
+#a .av{background:#c0392b;color:#fff}
+#a .go{color:#c0392b;font-weight:bold}
+#a .btn{background:#c0392b;color:#fff}
+#a .btn.s{background:transparent;color:#c0392b;border:1px solid #c0392b}
+#a .btn.ok{background:#1d8a4e;color:#fff}
+#msg{font-size:13px;margin-top:8px;color:var(--er);white-space:pre-line}#msg.ok{color:var(--ok)}
+.fd{padding:8px 10px 12px;background:rgba(0,0,0,.2);border-radius:8px;margin:6px 0 4px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px}
+.fd label{margin:0;color:rgba(255,255,255,.88);font-size:13px}
+.fd input{width:88px;padding:6px}.fd select{width:auto;min-width:0;padding:6px}
+.how{color:#ffe08a;font-weight:bold}.bad{color:#ffc2b8;display:block}
+.fl{width:100%}
+.fcol{flex:1;min-width:210px;padding:10px;background:rgba(0,0,0,.2);border-radius:8px;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
+.fh{grid-column:1/-1;font-weight:bold;font-size:14px}
+.fcol input{width:100%}
+.lgo{position:fixed;inset:0;background:#14306b;display:flex;align-items:center;justify-content:center;z-index:100}
+.lgb,.pwb{background:#fff;color:#111;padding:20px;border-radius:12px;width:min(340px,90vw)}
+.lgb h2{color:#111;font-size:20px}.lgb label{color:#555}.lgb input,.pwb input{background:#fff;color:#111}
+.pwo{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:90}
+#lm,#pwm{color:#c0392b;min-height:20px;font-size:13px;margin-top:6px}
+.ob{background:#cfe8ff;color:#0b3556}
+body[data-tab="s"]{--bgc:#0f4a4c;color:#fff}
+#s .card{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);color:#fff}
+#s h2,#s label,#s th,#s td{color:#fff}#s td{border-bottom-color:rgba(255,255,255,.2)}
+#s input,#s select{background:#fff;color:#111}
+.srow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stot{font-size:28px;font-weight:bold;margin-bottom:8px}
+.sbtn{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.sbtn .btn{margin:0;min-width:52px;background:#fff;color:#0f4a4c;font-weight:bold}
+.ov{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.2)}
+.bl{display:inline-block;min-width:30px;text-align:center;margin:0 3px;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.22)}.bl.bw{background:#d62828}
+#smsg{color:#ffe08a;min-height:20px;margin:6px 0}
+#m .card table th{white-space:nowrap}
+.wb{background:#fff;color:#0f4a4c;font-weight:bold}
+#s input:disabled{background:#e3ecee}
+.sm2{padding:6px 12px;margin:4px 6px 0 0;font-size:13px}
+#s .fr{align-items:flex-start}
+.sh{display:flex;align-items:center;margin:6px 0 0;cursor:pointer}.sh input{width:auto;margin:0 6px 0 0}
+.ih{margin:14px 0 6px;font-size:16px}
+#m h3,#s h3{color:#fff}
+#sctl select,#drs select{margin-top:2px}
+.hide{display:none}
+</style></head><body data-tab="p"><div id="pw" class="pwo hide"><div class="pwb"><div id="pwt" style="font-weight:bold;margin-bottom:8px"></div><input id="pwi" type="password" autocomplete="off"><div id="pwm"></div><button class="btn" id="pwok">OK</button> <button class="btn s" id="pwc">Cancel</button></div></div>
+<div class="w">
+<h1>MPL Auction <button class="btn s" id="lo" style="float:right;margin:0;font-size:13px;padding:6px 12px">Logout</button></h1>
+<div id="sst" class="mu" style="margin:-4px 0 4px;font-size:13px"></div>
+<div id="who" class="mu" style="margin:0 0 10px;font-size:13px;font-weight:bold"></div>
+<div class="tabs"><button data-t="p" class="on">Player List</button><button data-t="a">Auction</button><button data-t="f">Final Teams</button><button data-t="m">Match Table</button><button data-t="s">Score &amp; Schedule</button></div>
+
+<section id="p">
+ <div class="bar"><button class="btn dl" data-dl="p">Download Player List</button></div>
+ <div class="g">
+  <div class="card">
+   <h2>Available players (search, then click to select)</h2>
+   <input id="q" placeholder="Search by name or Aadhar..." autocomplete="off">
+   <ul class="sg" id="sg"></ul>
+   <div class="mu" id="cnt" style="margin-top:8px"></div>
+  </div>
+  <div>
+   <div class="card">
+    <h2>Selected player</h2>
+    <div class="sel" id="selp">None</div><div class="mu" id="sela"></div>
+    <div class="mu">Clicking a player moves them to the Auction tab and removes them from the available list.</div>
+    <button class="btn s" id="unsel">Put back in list</button>
+   </div>
+   <div class="card">
+    <h2>Add player</h2>
+    <label>Player type (select first)</label><select id="rl"><option value="">Select Batsman / Bowler / All Rounder</option><option>Batsman</option><option>Bowler</option><option>All Rounder</option></select>
+    <label>Player name</label><input id="nn" autocomplete="off">
+    <label>Aadhar number (12 digits, no duplicates)</label><input id="na" inputmode="numeric" maxlength="14" placeholder="xxxx-xxxx-xxxx" autocomplete="off"><div class="mu" id="nah"></div>
+    <button class="btn" id="add1">Add player</button>
+    <label style="margin-top:14px">Or paste many players, one per line: Name - Aadhar</label>
+    <textarea id="ta" placeholder="Knighters - 02xx-xxxx-xxxx"></textarea>
+    <button class="btn" id="add">Add all pasted players</button>
+    <button class="btn s" id="clr">Clear all data</button>
+    <div id="msg"></div>
+   </div>
+   <div class="card">
+    <h2>ICON players (go straight to Final Teams, no price)</h2>
+    <label>Icon player name</label><input id="in" autocomplete="off">
+    <label>Player type</label><select id="ir"><option value="">Select type</option><option>Batsman</option><option>Bowler</option><option>All Rounder</option></select>
+    <label>Team</label><select id="it"></select>
+    <button class="btn" id="addi">Save ICON player</button>
+    <div id="imsg" class="mu"></div>
+    <div id="icl"></div>
+   </div>
+   <div class="card">
+    <h2>Added players (<span id="alc">0</span>)</h2>
+    <ul class="sg" id="al"></ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="a" class="hide">
+ <div id="alg" class="card" style="max-width:380px"><h2>Auction login (organiser)</h2><label>User name</label><input id="alu" type="password" autocomplete="off"><label class="sh"><input type="checkbox" id="alus"> Show user name</label><label>Password</label><input id="alp" type="password" autocomplete="off"><div id="alm" style="color:#c0392b;min-height:20px;margin-top:6px;font-size:13px"></div><button class="btn" id="alb">Login</button></div>
+ <div id="abody" class="hide">
+ <div class="bar"><button class="btn dl" data-dl="a">Download Purchases</button></div>
+ <div class="card"><h2>Auction control</h2>
+  <div class="mu">Selected player</div><div class="sel" id="selp2">None</div><div class="mu" id="sela2"></div>
+  <label>Search player (suggestions from the Player List)</label><input id="aq" placeholder="Type a name or Aadhar..." autocomplete="off">
+  <ul class="sg" id="ag"></ul>
+  <label>Bidding team</label><select id="team"></select><div class="mu" id="trem"></div>
+  <label>Current bid</label><input id="bid" type="number" min="0" step="1000" value="1000">
+  <div class="mu" style="margin-top:6px">Next +1,000: <b id="nx">-</b></div>
+  <button class="btn s" id="inc">Raise by 1,000</button>
+  <button class="btn ok" id="sold">Sold to this team</button>
+  <div id="amsg" class="mu" style="color:var(--er)"></div>
+ </div>
+ <div class="card sc"><h2>Purchase table</h2>
+  <table><thead><tr><th>No.</th><th>Player</th><th>Aadhar</th><th>Purchased by</th><th>Price</th><th></th></tr></thead><tbody id="pt"></tbody></table>
+ </div>
+ </div>
+</section>
+
+<section id="f" class="hide"><div class="bar"><button class="btn" id="ed">Add / Edit teams</button><button class="btn" id="sv">Save</button><button class="btn" id="bk">Show backup text</button><button class="btn" id="rs">Restore from backup text</button><button class="btn dl" data-dl="f">Download Final Teams</button></div><div id="edp" class="edp hide"></div><div id="svm"></div><textarea id="bt" class="hide" style="margin-bottom:12px"></textarea><div class="teams" id="tm"></div><div class="card" style="margin-top:14px"><h2>Shared database (organiser)</h2><div class="mu">Supabase shared database is configured for this application.</div><input id="dbu" placeholder="Supabase project URL" style="margin-top:8px"><button class="btn" id="dbc" style="margin-top:8px">Connect</button><div id="dbm" class="mu" style="margin-top:6px"></div></div>
+<div class="card" style="margin-top:14px"><h2>Edit history (original and edited details kept separately)</h2><div class="sc"><table id="hist"></table></div></div></section>
+
+<section id="m" class="hide">
+ <div class="bar"><button class="btn" id="me">Edit matches</button><button class="btn dl" data-dl="m">Download Match Table</button></div>
+ <div id="mep" class="hide" style="max-width:260px;margin-bottom:8px"><label>Matches each team plays</label><input id="mnum" type="number" min="0" max="30"></div>
+ <div id="mmsg" class="how" style="margin:4px 0 8px"></div>
+ <div id="mnow" class="mu2" style="margin-bottom:12px"></div>
+ <div class="g2">
+  <div class="card"><h2>Points table (win = 2 points)</h2><div class="sc"><table id="ptb"></table></div><div class="mu2" style="margin-top:8px">Net RR = runs scored per over minus runs given per over. Points and Net RR update automatically when a match is completed in the Score &amp; Schedule tab.</div></div>
+  <div class="card"><h2>Semi finals and Final</h2><div id="semi"></div></div>
+ </div>
+ <div class="card"><h2>Scheduled matches and who won</h2><div id="fxl"></div></div>
+ <div class="card"><h2>Match scorecard and live score</h2><select id="mcs"></select><div id="mcb" style="margin-top:8px"></div></div>
+ <div class="card"><h2>Notes</h2><textarea id="nt" placeholder="Write notes here"></textarea></div>
+</section>
+
+<section id="s" class="hide">
+ <div id="slg" class="card" style="max-width:380px"><h2>Score &amp; Schedule login</h2><label>User name</label><input id="slu" type="password" autocomplete="off"><label class="sh"><input type="checkbox" id="slus"> Show user name</label><label>Password</label><input id="slp" type="password" autocomplete="off"><div id="slm" class="how" style="min-height:20px;margin-top:6px"></div><button class="btn wb" id="slb">Login</button></div>
+ <div id="sbody" class="hide">
+  <div class="bar"><button class="btn dl" data-dl="s">Download Score</button></div>
+  <div class="card" id="rcard"><h2>Scoreboard</h2>
+   <label>Match (the match schedule is below)</label><select id="sm"></select>
+   <div id="scb" style="display:none">
+    <div class="srow" style="margin-top:8px"><div><label>Venue</label><input id="mvn" autocomplete="off"></div><div><label>Date and time</label><input id="mdt" type="datetime-local"></div></div>
+    <div id="sset" style="margin-top:8px">
+     <div class="srow"><div><label>Overs per innings</label><input id="ovn" type="number" min="1" max="50"></div><div><label>Max overs per bowler (enter manually)</label><input id="mob" type="number" min="0" max="50"></div><div><label>Toss won by</label><select id="tw"></select></div><div><label>Elected to</label><select id="te"><option value="bat">Bat first</option><option value="bowl">Bowl first</option></select></div></div>
+     <div class="g2" style="margin-top:10px"><div><b id="xa_t"></b><div id="xa_l"></div></div><div><b id="xb_t"></b><div id="xb_l"></div></div></div>
+     <div class="mu2">Tick the Playing XI for each team. Players left unticked are substitutes.</div>
+     <button class="btn wb" id="mst0" style="margin-top:8px">Start match</button>
+    </div>
+    <div id="sliv" style="display:none;margin-top:8px">
+     <div id="sinfo"></div>
+     <div id="sctl">
+      <div class="srow" style="margin-top:8px"><div><label>Striker</label><select id="ss"></select></div><div><label>Non-striker</label><select id="sn"></select></div><div><label>Bowler</label><select id="sw"></select></div><div><label>Ball type</label><select id="sk"><option value="n">Normal</option><option value="wd">Wide</option><option value="nb">No ball</option><option value="bye">Bye</option><option value="lb">Leg bye</option><option value="pen">Penalty runs</option></select></div></div>
+      <div id="sout" class="mu2" style="margin-top:6px"></div>
+      <div class="sbtn"><button class="btn" data-r="0">0</button><button class="btn" data-r="1">1</button><button class="btn" data-r="2">2</button><button class="btn" data-r="3">3</button><button class="btn" data-r="4">4</button><button class="btn" data-r="5">5</button><button class="btn" data-r="6">6</button><button class="btn" data-a="X" style="background:#d62828;color:#fff">Wicket</button><button class="btn" data-a="U">Undo last ball</button><button class="btn" data-a="E">End innings</button><button class="btn" data-a="P" id="pbt">Pause match</button></div>
+      <div id="wkp" class="hide" style="padding:10px;background:rgba(0,0,0,.25);border-radius:10px;margin-bottom:8px"><div class="srow"><div><label>How out</label><select id="wt"><option>Bowled</option><option>Caught</option><option>LBW</option><option>Stumped</option><option>Run out</option><option>Hit wicket</option><option>Retired hurt</option><option>Retired out</option></select></div><div><label>Batsman</label><select id="wo"></select></div><div><label>Fielder</label><select id="wf"></select></div><div><label>Runs completed (run out)</label><select id="wr"><option>0</option><option>1</option><option>2</option><option>3</option></select></div></div><button class="btn wb" id="wok" style="margin-top:8px">Confirm wicket</button> <button class="btn wb" id="wcx" style="margin-top:8px">Cancel</button></div>
+     </div>
+     <div id="sfin" style="display:none"><button class="btn wb" data-a="U">Edit result (undo last ball)</button><div class="mu2" style="margin-top:6px">Editing a finished match needs the edit password.</div></div>
+     <div class="mu2" style="margin-top:8px">Commentary</div><div id="scm"></div>
+    </div>
+    <div id="drs" style="margin-top:12px"><div class="srow"><div><label>Declare result</label><select id="dr"><option value="">- choose -</option><option value="nr">No result</option><option value="a">First team won</option><option value="b">Second team won</option><option value="tie">Tie</option></select><button class="btn wb sm2" id="drb" style="margin-top:6px">Declare</button></div><div><label>Player of the Match</label><select id="pomS"></select></div><div><label>Replace an injured player</label><select id="rpt"></select><select id="rpo" style="margin-top:4px"></select><select id="rpi" style="margin-top:4px"></select><button class="btn wb sm2" id="rpb" style="margin-top:6px">Replace</button></div><div><label>Clear this match</label><button class="btn wb sm2" id="clb">Clear scoring (password)</button></div></div></div>
+    <div id="smsg" class="how" style="margin-top:8px"></div>
+   </div>
+  </div>
+  <div class="card"><h2>Scorecard</h2><div id="scard"></div></div>
+  <div class="card"><h2>Match schedule</h2>
+   <div class="mu2" style="margin-bottom:6px">Click Start scoring to open a match in the scoreboard above. Semi finals and the Final are added automatically. To change the number of matches, use Edit matches on the Match Table tab.</div>
+   <div id="sch"></div>
+  </div>
+ </div>
+</section>
+<div id="toast" class="toast hide"></div>
+</div>
+<script>
+var TEAMS=["Team-A","Team-B","Team-C","Team-D","Team-E","Team-F","Team-G","Team-H","Team-I","Team-J"];
+var BUDGET=120000;
+var OWN=["","","","","","","","","",""];
+var TC=[["#d62828","#fff"],["#1d4ed8","#fff"],["#f5b700","#3a2a00"],["#7c3aed","#fff"],["#e11d8d","#fff"],["#0891b2","#fff"],["#ea580c","#fff"],["#111827","#fff"],["#92400e","#fff"],["#f3f4f6","#111827"]];
+var FX=[],MN=0,MAXP=10,NOTES="",HIST=[],SC={},OVN=0,MOB=0;
+var ACT=[false,false,false,false,false,false,false,false,false,false];
+var S={players:[],selected:null,purchases:[],icons:[]},AV={};
+function unpack(s){return s?s.split("\n").map(function(x){var q=x.split("|");return{name:q[0],aadhar:q[1]||"",role:q[2]||""}}):[]}
+try{var r3=localStorage.getItem("auction_v3"),r2=localStorage.getItem("auction_v2");
+ if(r3){var o=JSON.parse(r3);S={players:unpack(o.p),selected:o.sel,purchases:o.pu,icons:o.ic||[]};if(o.tm&&o.tm.length===10)TEAMS=o.tm;if(o.ow&&o.ow.length===10)OWN=o.ow;if(o.fx){FX=o.fx;MN=o.mn||0}ACT=(o.ac&&o.ac.length===10)?o.ac:ACT.map(function(){return true});HIST=o.hs||[];SC=o.sc||{};NOTES=o.nt||"";OVN=o.ov||0;MOB=o.mb||0;}
+ else if(r2){S=JSON.parse(r2)}}catch(e){}
+if(!S.icons)S.icons=[];
+function save(){try{localStorage.setItem("auction_v3",JSON.stringify({p:S.players.map(function(p){return p.name+"|"+p.aadhar+"|"+(p.role||"")}).join("\n"),sel:S.selected,pu:S.purchases,ic:S.icons,tm:TEAMS,ow:OWN,fx:FX,mn:MN,ac:ACT,hs:HIST,sc:SC,nt:NOTES,ov:OVN,mb:MOB}));syncSoon();return true}catch(e){$("msg").className="";$("msg").textContent="Browser storage is full: recent changes will not be saved after you close this page.";return false}}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fmt(n){return Number(n).toLocaleString("en-IN")}
+function fa(a){if(!a)return"-";return ORG?a.replace(/(\d{4})(\d{4})(\d{4})/,"$1-$2-$3"):"XXXX-XXXX-"+a.slice(-4)}
+function same(a,b){return a.aadhar&&b.aadhar?a.aadhar===b.aadhar:a.name.toLowerCase()===b.name.toLowerCase()}
+function availIdx(){var out=[],ik={};(S.icons||[]).forEach(function(x){ik[x.name.toLowerCase()]=1});
+ for(var i=0;i<S.players.length;i++){var p=S.players[i];if(ik[p.name.toLowerCase()])continue;
+  if(S.selected&&same(p,S.selected))continue;
+  var sold=false;for(var j=0;j<S.purchases.length;j++){if(same(p,S.purchases[j])){sold=true;break}}
+  if(!sold)out.push(i)}
+ return out}
+function match(p,q){return !q||p.name.toLowerCase().indexOf(q)>=0||(ORG&&p.aadhar.indexOf(q.replace(/\D/g,"")||"~")>=0)}
+function head(i,extra){var p=S.players[i];return'<span class="av">'+esc((p.name.charAt(0)||"?").toUpperCase())+'</span><span class="nm"><b>'+esc(p.name)+'</b><small>'+(p.role?esc(p.role)+' · ':'')+'Aadhar: '+fa(p.aadhar)+'</small></span>'}
+function rowSel(i){return'<li data-i="'+i+'">'+head(i)+'<span class="nid">#'+(i+1)+'</span><span class="go">Select &rarr;</span></li>'}
+function rowAdded(i){var p=S.players[i],st=AV[i]?"Available":(S.selected&&same(p,S.selected)?"Selected":"Sold");
+ return'<li>'+head(i)+'<span class="nid">#'+(i+1)+'</span><span class="chip">'+st+'</span><button class="btn s" style="margin:0;padding:4px 8px" data-r="'+i+'">Remove</button></li>'}
+var VL={},RH=58;
+function vset(id,ids,fn){VL[id]={ids:ids,fn:fn};vdraw(id)}
+function vdraw(id){var v=VL[id],el=$(id);if(!v)return;var n=v.ids.length;
+ var st=Math.max(0,Math.floor(el.scrollTop/RH)-4),en=Math.min(n,st+Math.ceil((el.clientHeight||420)/RH)+8);
+ var h='<li class="sp" style="height:'+st*RH+'px"></li>';
+ for(var i=st;i<en;i++)h+=v.fn(v.ids[i]);
+ el.innerHTML=h+'<li class="sp" style="height:'+(n-en)*RH+'px"></li>'}
+["sg","ag","al"].forEach(function(id){$(id).addEventListener("scroll",function(){vdraw(id)})});
+function spent(t){var s=0;S.purchases.forEach(function(p){if(p.team===t)s+=Number(p.price)});return s}
+function remain(t){return BUDGET-spent(t)}
+function cnt(t){return S.purchases.filter(function(p){return p.team===t}).length}
+function okTeam(t){var i=TEAMS.indexOf(t);return i>=0&&ACT[i]&&remain(t)>0&&cnt(t)<MAXP}
+function fillTeams(){var sel=$("team"),cur=sel.value,h="";TEAMS.forEach(function(t,ti){if(ACT[ti]&&okTeam(t))h+='<option value="'+esc(t)+'">'+esc(t)+' (left '+fmt(remain(t))+', '+(MAXP-cnt(t))+' slots)</option>'});sel.innerHTML=h||'<option value="">No team can buy now</option>';if(cur&&okTeam(cur))sel.value=cur;var t=sel.value;$("trem").textContent=t?t+": "+fmt(remain(t))+" points left of "+fmt(BUDGET)+", "+(MAXP-cnt(t))+" of "+MAXP+" player slots left":"Add a team on the Final Teams tab, or every team is full / out of points."}
+function icRender(){var cv=$("it").value;$("it").innerHTML=TEAMS.filter(function(t,i){return ACT[i]}).map(function(t){return"<option>"+esc(t)+"</option>"}).join("");if(cv&&TEAMS.indexOf(cv)>=0)$("it").value=cv;$("icl").innerHTML=(S.icons||[]).map(function(x,i){return'<div class="ir"><span><b>'+esc(x.name)+'</b> &middot; '+esc(x.team)+'</span><button class="btn s" style="margin:0;padding:4px 8px" data-ri="'+i+'">Remove</button></div>'}).join("")}
+$("it").innerHTML=TEAMS.filter(function(t,i){return ACT[i]}).map(function(t){return"<option>"+t+"</option>"}).join("");
+
+function go(t){
+ ["p","a","f","m","s"].forEach(function(k){$(k).classList.toggle("hide",k!==t)});
+ Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){b.classList.toggle("on",b.getAttribute("data-t")===t)});
+ document.body.setAttribute("data-tab",t);render()}
+var AF=false;
+function pick(i){if(!ORG){toast("Only the organiser can select players for the auction. Log in on the Auction tab.");return}
+ AF=false;$("bid").value="1000";S.selected=S.players[i];$("q").value="";$("aq").value="";save();go("a")}
+
+function render(){
+ var a=availIdx(),q=$("q").value.trim().toLowerCase();AV={};a.forEach(function(i){AV[i]=1});
+ var m=a.filter(function(i){return match(S.players[i],q)});
+ vset("sg",m,rowSel);
+ var ns=0,nsold=0,nic=0,ik2={};(S.icons||[]).forEach(function(x){ik2[x.name.toLowerCase()]=1});
+ S.players.forEach(function(p,i){if(AV[i])return;if(ik2[p.name.toLowerCase()])nic++;else if(S.selected&&same(p,S.selected))ns++;else nsold++});
+ var parts=[];if(ns)parts.push(ns+" selected, moved to Auction list");if(nsold)parts.push(nsold+" sold");if(nic)parts.push(nic+" icon");
+ $("cnt").textContent=(q?m.length+" match(es). ":"")+a.length+" players still available (of "+S.players.length+" added"+(parts.length?"; "+parts.join("; "):"")+")";
+ var s=S.selected;
+ $("selp").textContent=$("selp2").textContent=s?s.name:"None";
+ $("sela").textContent=$("sela2").textContent=s?(s.role?s.role+" · ":"")+"Aadhar: "+fa(s.aadhar):"";
+ var aq=$("aq").value.trim().toLowerCase();
+ var am=a.filter(function(i){return match(S.players[i],aq)});
+ vset("ag",am,rowSel);$("ag").style.display=(am.length&&(aq||AF))?"block":"none";
+ $("alc").textContent=S.players.length;
+ var all=[];for(var i=0;i<S.players.length;i++)all.push(i);
+ vset("al",all,rowAdded);$("al").style.display=S.players.length?"block":"none";
+ $("pt").innerHTML=S.purchases.map(function(p,i){return"<tr><td>"+(i+1)+"</td><td>"+esc(p.name)+"</td><td>"+fa(p.aadhar)+"</td><td>"+esc(p.team)+"</td><td>"+fmt(p.price)+'</td><td><button class="btn s" style="margin:0" data-u="'+i+'">Undo</button></td></tr>'}).join("")||'<tr><td colspan="6" class="mu">No purchases yet</td></tr>';
+ $("tm").innerHTML=TEAMS.map(function(t,ti){if(!ACT[ti])return"";
+  var l=S.purchases.filter(function(p){return p.team===t}),ics=(S.icons||[]).filter(function(x){return x.team===t}),rc={"Batsman":0,"Bowler":0,"All Rounder":0};
+  l.concat(ics).forEach(function(p){if(rc[p.role]!==undefined)rc[p.role]++});
+  var tot=l.length+ics.length+(OWN[ti]?1:0),rl=function(p){return p.role?esc(p.role)+" · ":""};
+  return'<div class="card" style="border:2px solid '+TC[ti][0]+'"><h2 style="background:'+TC[ti][0]+';color:'+TC[ti][1]+'"><span class="tt"><span class="tn">'+esc(t)+'</span>'+'<span class="ow">'+(OWN[ti]?'Owner: '+esc(OWN[ti])+' · ':'')+'Matches: '+mc(ti)+'</span>'+'</span><span class="tc">'+tot+' player(s) incl. owner</span></h2>'
+  +'<div class="bud"><span>Spent: '+fmt(spent(t))+'</span><span>Remaining: <b>'+fmt(remain(t))+'</b></span></div>'
+  +'<div class="bud"><span>Bought: '+l.length+'/'+MAXP+'</span><span>Slots left: <b>'+(MAXP-l.length)+'</b></span></div>'
+  +'<div class="bud"><span>Batsmen: <b>'+rc.Batsman+'</b></span><span>Bowlers: <b>'+rc.Bowler+'</b></span><span>All Rounders: <b>'+rc["All Rounder"]+'</b></span></div>'
+  +(OWN[ti]?'<div class="pr"><div class="pl"><span class="pn">'+esc(OWN[ti])+'</span><span class="ib ob">OWNER</span></div></div>':'')
+  +ics.map(function(x){return'<div class="pr"><div class="pl"><span class="pn">'+esc(x.name)+'</span><span class="ib">ICON</span></div><div class="pp">'+rl(x)+'no price</div></div>'}).join("")
+  +l.map(function(p){return'<div class="pr"><div class="pl"><span class="pn">'+esc(p.name)+'</span><span class="pa">'+fa(p.aadhar)+'</span></div><div class="pp">'+rl(p)+'Price: '+fmt(p.price)+'</div></div>'}).join("")+'<button class="btn rmt" data-rm="'+ti+'">Remove team</button></div>'}).join("")||'<div class="empty">No teams yet. Click Add / Edit teams to create one.</div>';
+ orgGate();fillTeams();icRender();autoStages();mtRender();chkBid();histRender();scRender();if(document.activeElement!==$("nt"))$("nt").value=NOTES;
+ var b=parseInt($("bid").value,10);$("nx").textContent=isNaN(b)?"-":fmt(b+1000)}
+
+function okName(n){return /^[\p{L}][\p{L}\s.'\-]*$/u.test(n)&&(n.match(/\p{L}/gu)||[]).length>=3}
+function addMany(rows){
+ var role=$("rl").value;if(!role){$("msg").className="";$("msg").textContent="Select the player type (Batsman, Bowler or All Rounder) first.";return false}
+ var seen={};S.players.forEach(function(p){if(p.aadhar)seen[p.aadhar]=1});
+ var ok=0,errs=[];
+ rows.forEach(function(r,n){
+  var name=r[0].trim().replace(/[|\n]/g," "),raw=r[1];
+  if(!name){errs.push("Row "+(n+1)+": name is empty");return}
+  if(!okName(name)){errs.push(name+": the name must be letters only (no numbers) with at least 3 letters");return}
+  if(/[^\d\s-]/.test(raw)){errs.push(name+": Aadhar must contain digits only");return}
+  var d=raw.replace(/\D/g,"");
+  if(d.length!==12){errs.push(name+": Aadhar must be exactly 12 digits (got "+d.length+")");return}
+  if(seen[d]){errs.push(name+": duplicate Aadhar "+fa(d));return}
+  seen[d]=1;S.players.push({name:name,aadhar:d,role:role});ok++});
+ var saved=save();render();
+ if(saved){var m=$("msg");m.className=errs.length?"":"ok";
+ m.textContent=(ok?"Added "+ok+" player(s).":"")+(errs.length?(ok?"\n":"")+"Not added ("+errs.length+"):\n"+errs.slice(0,10).join("\n")+(errs.length>10?"\n...and "+(errs.length-10)+" more":""):"")}
+ return errs.length===0}
+$("add1").onclick=function(){if(addMany([[$("nn").value,$("na").value]])){$("nn").value="";$("na").value="";$("nah").textContent=""}};
+$("add").onclick=function(){
+ var rows=[];
+ $("ta").value.split("\n").forEach(function(l){l=l.trim();if(!l)return;
+  var m=l.match(/^(.*?)[\s,;|-]+(\d[\d\s-]*)$/);
+  rows.push(m?[m[1],m[2]]:[l,"x"])});
+ if(addMany(rows))$("ta").value=""};
+$("q").oninput=render;$("aq").oninput=render;
+$("aq").onfocus=function(){AF=true;render()};
+$("aq").onblur=function(){setTimeout(function(){AF=false;render()},250)};
+$("al").onclick=function(e){var r=e.target.getAttribute("data-r");if(r===null)return;var p=S.players[+r];
+ askPw("Enter your Supabase password to remove "+p.name,function(){var i=S.players.indexOf(p);if(i<0)return;if(S.selected&&same(p,S.selected))S.selected=null;S.players.splice(i,1);save();render()},"Only the organiser can remove players.")};
+$("sg").onclick=function(e){var li=e.target.closest("li");if(li&&li.hasAttribute("data-i"))pick(+li.getAttribute("data-i"))};
+$("ag").onclick=function(e){var li=e.target.closest("li");if(li&&li.hasAttribute("data-i"))pick(+li.getAttribute("data-i"))};
+$("unsel").onclick=function(){if(needOrg())return;S.selected=null;save();render()};
+var clrT=null;$("clr").onclick=function(){var b=this;if(clrT){clearTimeout(clrT);clrT=null;b.textContent="Clear all data";S={players:[],selected:null,purchases:[],icons:[]};save();$("msg").textContent="";render();return}
+ askPw("Enter your Supabase password to clear all data",function(){b.textContent="Password OK - click again to delete everything";clrT=setTimeout(function(){clrT=null;b.textContent="Clear all data"},8000)})};
+function chkBid(){var t=$("team").value,b=parseInt($("bid").value,10);$("amsg").textContent=(t&&b>remain(t))?"You don't have enough points to purchase. "+t+" has only "+fmt(remain(t))+" points left.":""}
+$("bid").oninput=render;
+$("inc").onclick=function(){var b=parseInt($("bid").value,10);$("bid").value=isNaN(b)?1000:b+1000;render()};
+$("sold").onclick=function(){
+ var b=parseInt($("bid").value,10);
+ if(!S.selected){$("amsg").textContent="Select a player first.";return}
+ if(isNaN(b)||b<=0){$("amsg").textContent="Enter the current bid.";return}
+ $("amsg").textContent="";
+ var tm=$("team").value;if(!tm){$("amsg").textContent="No team has money left.";return}if(cnt(tm)>=MAXP){$("amsg").textContent=tm+" already has "+MAXP+" players. A team can buy only "+MAXP+".";return}if(b>remain(tm)){$("amsg").textContent="You don't have enough points to purchase. "+tm+" has only "+fmt(remain(tm))+" points left.";return}
+ S.purchases.push({name:S.selected.name,aadhar:S.selected.aadhar,team:tm,price:b,role:S.selected.role||""});
+ S.selected=null;$("bid").value="1000";save();render()};
+$("pt").onclick=function(e){var u=e.target.getAttribute("data-u");if(u===null)return;askPw("Enter your Supabase password to undo this purchase",function(){S.purchases.splice(+u,1);save();render()})};
+document.querySelector(".tabs").onclick=function(e){var t=e.target.getAttribute("data-t");if(t)go(t)};
+$("team").onchange=fillTeams;
+function tl(i){return'<span class="dot" style="background:'+TC[i][0]+'"></span>'+esc(TEAMS[i])}
+var STG=["League","Semi-final 1","Semi-final 2","Final"];
+function stg(f){return f.st||"League"}
+function mc(i){return FX.filter(function(f){return stg(f)==="League"&&(f.a===i||f.b===i)}).length}
+function fi(s){for(var i=0;i<FX.length;i++)if(stg(FX[i])===s)return i;return -1}
+function inn(k,n){return SC[k+"-"+n]}
+function ov(s){s=String(s==null?"":s).trim();if(!/^\d+(\.\d)?$/.test(s))return NaN;var w=Math.floor(+s),b=Math.round((+s-w)*10);if(b>5)return NaN;var o=w+b/6;return o>0?o:NaN}
+function resF(f){var xa=/^\d+$/.test(String(f.ra||""))?+f.ra:NaN,xb=/^\d+$/.test(String(f.rb||""))?+f.rb:NaN,oa=ov(f.oa),ob=ov(f.ob);
+ return{r:f.r,fb:f.fb||0,ra:xa,rb:xb,oa:oa,ob:ob,oas:f.oa,obs:f.ob,ok:!(isNaN(xa)||isNaN(xb)||isNaN(oa)||isNaN(ob))}}
+function res(k){var f=FX[k];return(f&&f.r)?resF(f):null}
+function winner(k){var d=res(k),f=FX[k];return d?(d.r===1?f.a:(d.r===2?f.b:-1)):-1}
+function howF(f,d){if(d.r===4)return f.mt||"No result";if(d.r===3)return"Match tied.";
+ var w=d.r===1?f.a:f.b;if(!d.fb)return TEAMS[w]+" won.";
+ var wr=d.r===1?d.ra:d.rb,lr=d.r===1?d.rb:d.ra,wf=(d.fb===1?f.a:f.b)===w;
+ return wf?TEAMS[w]+" won by "+(wr-lr)+((wr-lr)===1?" run":" runs")+" (batting first).":TEAMS[w]+" won by chasing "+wr+" runs (target "+(lr+1)+")"+((d.r===1?d.oas:d.obs)?" in "+(d.r===1?d.oas:d.obs)+" overs":"")+"."}
+function how(k){var d=res(k);if(!d)return"";var t=rtxt(k);return t||howF(FX[k],d)}
+function status(k){var f=FX[k];if(f.r)return how(k);var g=(inn(k,2)&&inn(k,2).balls.length)?inn(k,2):inn(k,1);if(g&&g.balls.length){var T=sTot(g);return(f.paused?"Paused: ":"Live: ")+TEAMS[g.bat]+" "+T.r+"/"+T.w+" ("+T.ov+" ov)"}return f.started?"Match started":"Not started"}
+function standings(){var st=TEAMS.map(function(t,i){return{i:i,p:0,w:0,l:0,t:0,pt:0,rf:0,of:0,rg:0,og:0,tot:0,nr:0}});
+ FX.forEach(function(f,k){if(stg(f)!=="League")return;st[f.a].tot++;st[f.b].tot++;var d=res(k);if(!d)return;var A=st[f.a],B=st[f.b];A.p++;B.p++;
+  if(d.r===1){A.w++;B.l++;A.pt+=2}else if(d.r===2){B.w++;A.l++;B.pt+=2}else if(d.r===3){A.t++;B.t++;A.pt++;B.pt++}else{A.nr++;B.nr++;A.pt++;B.pt++;return}
+  if(d.ok){A.rf+=d.ra;A.of+=d.oa;A.rg+=d.rb;A.og+=d.ob;B.rf+=d.rb;B.of+=d.ob;B.rg+=d.ra;B.og+=d.oa}});
+ st.forEach(function(x){x.nrr=(x.of>0&&x.og>0)?x.rf/x.of-x.rg/x.og:0});
+ st=st.filter(function(x){return ACT[x.i]});
+ st.sort(function(x,y){return y.pt-x.pt||y.nrr-x.nrr||y.w-x.w||x.i-y.i});return st}
+function autoStages(){var ch=false,lg=[];FX.forEach(function(f,k){if(stg(f)==="League")lg.push(k)});
+ var st=standings(),all=lg.length>0&&lg.every(function(k){return res(k)});
+ if(all&&st.length>=4&&fi("Semi-final 1")<0&&fi("Semi-final 2")<0){FX.push({a:st[0].i,b:st[2].i,st:"Semi-final 1"});FX.push({a:st[1].i,b:st[3].i,st:"Semi-final 2"});ch=true}
+ var s1=fi("Semi-final 1"),s2=fi("Semi-final 2");
+ if(s1>=0&&s2>=0&&res(s1)&&res(s2)&&winner(s1)>=0&&winner(s2)>=0&&fi("Final")<0){FX.push({a:winner(s1),b:winner(s2),st:"Final"});ch=true}
+ if(ch)save()}
+function sfBlock(){var h="";
+ [["Semi-final 1","1st vs 3rd"],["Semi-final 2","2nd vs 4th"]].forEach(function(s){var k=fi(s[0]),line;
+  if(k>=0)line=tl(FX[k].a)+' &nbsp;vs&nbsp; '+tl(FX[k].b)+' <span class="mu2">('+s[1]+')</span><div class="'+(res(k)?'how':'mu2')+'">'+esc(status(k))+'</div>';
+  else line='<div class="mu2">Decided after all league matches are completed.</div>';
+  h+='<div class="sm"><b>'+s[0]+'</b><br>'+line+'</div>'});
+ var kf=fi("Final"),fl;
+ if(kf>=0){fl=tl(FX[kf].a)+' &nbsp;vs&nbsp; '+tl(FX[kf].b)+'<div class="'+(res(kf)?'how':'mu2')+'">'+esc(status(kf))+'</div>';if(res(kf)&&winner(kf)>=0)fl+='<span class="top" style="margin:6px 0 0;display:inline-block">CHAMPION: '+esc(TEAMS[winner(kf)])+'</span>'}
+ else fl='<div class="mu2">Decided after both semi finals are completed.</div>';
+ return h+'<div class="sm"><b>Final</b><br>'+fl+'</div>'}
+function mtRender(){
+ var st=standings(),lg=[];FX.forEach(function(f,k){if(stg(f)==="League")lg.push(k)});
+ var dn=lg.filter(function(k){return res(k)}).length,all=lg.length>0&&dn===lg.length;
+ $("ptb").innerHTML='<thead><tr><th>#</th><th>Team</th><th>Played</th><th>Won</th><th>Lost</th><th>Tied</th><th>NR</th><th>Points</th><th>Net RR</th><th>Runs for</th><th>Runs against</th></tr></thead><tbody>'+(st.length?st.map(function(x,k){return'<tr><td>'+(k+1)+'</td><td>'+tl(x.i)+(OWN[x.i]?' <span class="mu2">('+esc(OWN[x.i])+')</span>':'')+' <span class="mu2">- '+x.tot+' matches</span>'+(k===0&&dn?'<span class="top">'+(all?'TABLE TOPPER':'LEADING')+'</span>':'')+(k>0&&k<4&&dn&&st.length>4?'<span class="mu2"> Top 4</span>':'')+'</td><td>'+x.p+' / '+x.tot+'</td><td>'+x.w+'</td><td>'+x.l+'</td><td>'+x.t+'</td><td>'+x.nr+'</td><td><b>'+x.pt+'</b></td><td>'+(x.nrr>=0?'+':'')+x.nrr.toFixed(3)+'</td><td>'+x.rf+'/'+ovf(x.of)+'</td><td>'+x.rg+'/'+ovf(x.og)+'</td></tr>'}).join(""):'<tr><td colspan="10">Add teams on the Final Teams tab.</td></tr>')+'</tbody>';
+ $("semi").innerHTML=sfBlock();
+ $("fxl").innerHTML=FX.length?FX.map(function(f,k){return'<div class="fr"><span class="fn">Match '+(k+1)+'</span><span class="fv">'+tl(f.a)+' &nbsp;vs&nbsp; '+tl(f.b)+' <span class="mu2">'+esc(stg(f))+'</span></span><span class="'+(res(k)?'how':'mu2')+'" style="flex:1;min-width:200px">'+esc(status(k))+'</span></div>'}).join(""):'<div class="mu2">No matches yet. Add matches on the Score &amp; Schedule tab.</div>';
+ var mc=$("mcs"),cv=mc.value;mc.innerHTML='<option value="">- select a match -</option>'+FX.map(function(f,k){return'<option value="'+k+'">Match '+(k+1)+' ['+esc(stg(f))+']: '+esc(TEAMS[f.a])+' vs '+esc(TEAMS[f.b])+'</option>'}).join("");if(cv&&FX[+cv])mc.value=cv;
+ $("mcb").innerHTML=mc.value===""?'<div class="mu2">Select a match to see the live score and scorecard.</div>':cardHtml(+mc.value);
+ $("mnow").textContent=MN?"Each team plays "+MN+" match(es). Win = 2 points. Enter results in the Score & Schedule tab.":"Matches per team not set. Click Edit matches, or add matches manually in the Score & Schedule tab."}
+
+$("na").oninput=function(){var d=this.value.replace(/\D/g,"").slice(0,12);this.value=d.replace(/(\d{4})(?=\d)/g,"$1-");$("nah").textContent=d.length?(d.length===12?"12/12 digits - OK":d.length+"/12 digits - exactly 12 needed"):""};
+function addTeamCore(n,o){
+ if(TEAMS.some(function(t,i){return ACT[i]&&t.toLowerCase()===n.toLowerCase()}))return"A team named "+n+" already exists.";
+ var i=ACT.indexOf(false);if(i<0)return"All 10 team places are used.";
+ hist("Team added",i,"(empty place "+TEAMS[i]+")",n+" / owner "+o);
+ TEAMS[i]=n;OWN[i]=o;ACT[i]=true;return""}
+$("ed").onclick=function(){if(needOrg())return;var p=$("edp"),m=$("svm");
+ if(p.classList.contains("hide")){
+  p.innerHTML=TEAMS.map(function(t,i){if(!ACT[i])return"";return'<div class="eb"><input id="to'+i+'" value="'+esc(OWN[i]||"")+'" maxlength="30" placeholder="Owner name"><input id="te'+i+'" value="'+esc(t)+'" maxlength="30" placeholder="Team name"></div>'}).join("")+'<div class="eb" style="outline:2px dashed rgba(255,255,255,.7)"><b>Add a new team</b><input id="ton" maxlength="30" placeholder="New owner name"><input id="ten" maxlength="30" placeholder="New team name"></div>';
+  p.classList.remove("hide");this.textContent="Save teams";m.textContent="Change any team or owner name, or fill the last box to add a new team. Then click Save teams.";return}
+ var idx=[];TEAMS.forEach(function(t,i){if(ACT[i])idx.push(i)});
+ var nn=TEAMS.slice(),oo=OWN.slice();
+ idx.forEach(function(i){nn[i]=$("te"+i).value.trim().replace(/\s+/g," ")||TEAMS[i];oo[i]=$("to"+i).value.trim().replace(/\s+/g," ")});
+ var low=idx.map(function(i){return nn[i].toLowerCase()});
+ for(var a=0;a<low.length;a++)if(low.indexOf(low[a])!==a){m.textContent="Two teams have the same name ("+nn[idx[a]]+"). Give each team a different name.";return}
+ var nt=$("ten").value.trim().replace(/\s+/g," "),no=$("ton").value.trim().replace(/\s+/g," ");
+ if((nt||no)&&!(nt&&no)){m.textContent="To add a team, fill both the new owner name and the new team name.";return}
+ if(nt&&low.indexOf(nt.toLowerCase())>=0){m.textContent="A team named "+nt+" already exists.";return}
+ var mp={};idx.forEach(function(i){mp[TEAMS[i]]=nn[i]});
+ S.purchases.forEach(function(x){if(mp[x.team])x.team=mp[x.team]});
+ S.icons.forEach(function(x){if(mp[x.team])x.team=mp[x.team]});
+ idx.forEach(function(i){if(nn[i]!==TEAMS[i])hist("Team name",i,TEAMS[i],nn[i]);if(oo[i]!==(OWN[i]||""))hist("Owner name",i,OWN[i]||"(none)",oo[i]||"(none)")});
+ TEAMS=nn;OWN=oo;
+ var msg="Teams saved.";
+ if(nt){var er=addTeamCore(nt,no);if(er){save();m.textContent="Changes saved, but the new team was not added: "+er;render();return}msg="Teams saved. "+nt+" added to Auction and Match Table."}
+ save();p.classList.add("hide");p.innerHTML="";this.textContent="Add / Edit teams";m.textContent=msg;render()};
+$("addi").onclick=function(){var n=$("in").value.trim().replace(/[|\n]/g," "),t=$("it").value;if(!n){$("imsg").textContent="Enter the icon player name.";return}if(!okName(n)){$("imsg").textContent="The name must be letters only (no numbers) with at least 3 letters.";return}if(!$("ir").value){$("imsg").textContent="Select the player type first.";return}if(!t){$("imsg").textContent="Add a team first (Final Teams tab).";return}var rl=$("ir").value;
+ askPw("Enter your Supabase password to save this ICON player",function(){S.icons.push({name:n,team:t,role:rl});$("in").value="";$("imsg").textContent="Saved "+n+" as an ICON player in "+t+".";save();render()},"You cannot add an ICON player. Only the organiser can do that.")};
+$("icl").onclick=function(e){var r=e.target.getAttribute("data-ri");if(r===null)return;var x=S.icons[+r];
+ askPw("Enter your Supabase password to remove this ICON player",function(){var i=S.icons.indexOf(x);if(i>=0)S.icons.splice(i,1);save();render()},"Only the organiser can remove ICON players.")};
+$("sv").onclick=function(){var ok=save();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}$("svm").textContent=ok?"Saved at "+new Date().toLocaleTimeString()+". Your data is kept in this browser.":"Could not save: browser storage is full or blocked."};
+$("bk").onclick=function(){var t=$("bt");t.classList.remove("hide");t.value=JSON.stringify({p:S.players.map(function(p){return p.name+"|"+p.aadhar+"|"+(p.role||"")}).join("\n"),sel:S.selected,pu:S.purchases,ic:S.icons,tm:TEAMS,ow:OWN,fx:FX,mn:MN,ac:ACT,hs:HIST,sc:SC,nt:NOTES,ov:OVN,mb:MOB});t.select();$("svm").textContent="Copy this text and keep it safe (Notes, WhatsApp or email)."};
+$("rs").onclick=function(){if(needOrg())return;var t=$("bt");if(t.classList.contains("hide")||!t.value.trim()){t.classList.remove("hide");t.value="";$("svm").textContent="Paste your backup text in the box, then click Restore again.";return}try{var o=JSON.parse(t.value);S={players:unpack(o.p),selected:o.sel||null,purchases:o.pu||[],icons:o.ic||[]};if(o.tm&&o.tm.length===10)TEAMS=o.tm;if(o.ow&&o.ow.length===10)OWN=o.ow;if(o.fx){FX=o.fx;MN=o.mn||0}ACT=(o.ac&&o.ac.length===10)?o.ac:ACT.map(function(){return true});HIST=o.hs||[];SC=o.sc||{};NOTES=o.nt||"";OVN=o.ov||0;MOB=o.mb||0;save();render();t.value="";t.classList.add("hide");$("svm").textContent="Backup restored."}catch(e){$("svm").textContent="That backup text is not valid."}};
+var pwCb=null,pwWm="";
+function askPw(t,cb,wm){if(!window.MPLSupabase||!window.MPLSupabase.authenticated()){toast("Sign in before confirming this action.");return}pwCb=cb;pwWm=wm||"Password verification failed";$("pwt").textContent=t;$("pwi").value="";$("pwm").textContent="";$("pw").classList.remove("hide");$("pwi").focus()}
+function pwDone(){if(!window.MPLSupabase){$("pwm").textContent="Authentication is not ready.";return}window.MPLSupabase.reauthenticate($("pwi").value).then(function(){ $("pw").classList.add("hide");$("pwi").value="";var f=pwCb;pwCb=null;if(f)f()}).catch(function(e){$("pwm").textContent=e.message||pwWm})}
+$("pwok").onclick=pwDone;$("pwc").onclick=function(){$("pw").classList.add("hide");pwCb=null};
+$("pwi").onkeydown=function(e){if(e.key==="Enter")pwDone()};
+var ORG=false;
+function orgGate(){$("alg").classList.toggle("hide",ORG);$("abody").classList.toggle("hide",!ORG);$("nt").readOnly=!ORG;$("lo").style.display=(ORG||SCLOG)?"":"none";$("who").textContent=(ORG&&SCLOG)?"Logged in: Organiser and Umpire":(ORG?"Logged in: Organiser":(SCLOG?"Logged in: Umpire":""))}
+function orgLogin(){if(window.MPLSupabase)window.MPLSupabase.login("organizer")}
+$("alb").onclick=orgLogin;$("alp").onkeydown=function(e){if(e.key==="Enter")orgLogin()};$("alus").onchange=function(){$("alu").type=this.checked?"text":"password"};
+function needOrg(){if(ORG)return false;toast("Only the organiser can do this. Log in on the Auction tab first.");return true}
+$("lo").onclick=function(){if(window.MPLSupabase)window.MPLSupabase.logout()};
+function hist(w,i,f,t){HIST.push({t:new Date().toLocaleString(),w:w+" (slot "+(i+1)+")",f:f,to:t})}
+function histRender(){$("hist").innerHTML='<thead><tr><th>When</th><th>What</th><th>Original</th><th>Edited</th></tr></thead><tbody>'+(HIST.length?HIST.slice().reverse().map(function(h){return'<tr><td>'+esc(h.t)+'</td><td>'+esc(h.w)+'</td><td>'+esc(h.f)+'</td><td>'+esc(h.to)+'</td></tr>'}).join(""):'<tr><td colspan="4">No edits yet</td></tr>')+'</tbody>'}
+function rmTeam(i){var t=TEAMS[i],m=$("svm");
+ if(cnt(t)||(S.icons||[]).some(function(x){return x.team===t})){m.textContent=t+" has players, so it cannot be removed. Undo its purchases and remove its ICON players first.";return false}
+ if(FX.some(function(f){return f.a===i||f.b===i})){m.textContent=t+" is in the match schedule. Delete its matches (Score & Schedule tab) first.";return false}
+ hist("Team removed",i,t+" / owner "+(OWN[i]||"(none)"),"(empty place)");
+ TEAMS[i]="Team-"+String.fromCharCode(65+i);OWN[i]="";ACT[i]=false;return true}
+var pendRm=null;
+$("tm").onclick=function(e){var r=e.target.getAttribute("data-rm");if(r===null)return;if(needOrg())return;
+ if(pendRm!==r){pendRm=r;e.target.textContent="Sure? Click again to remove";setTimeout(function(){pendRm=null;render()},3000);return}
+ pendRm=null;if(rmTeam(+r)){save();$("svm").textContent="Team removed. Click Add team to add a new one.";render()}};
+$("nt").oninput=function(){NOTES=this.value;save()};
+function genFx(n){var fx=[],t=[];for(var i=0;i<TEAMS.length;i++)if(ACT[i])t.push(i);var m0=t.length;if(m0<2)return fx;
+ if(m0%2){var full=Math.floor(n/(m0-1)),rem=n%(m0-1);
+  for(var f=0;f<full;f++)for(var x=0;x<m0;x++)for(var y=x+1;y<m0;y++)fx.push({a:t[x],b:t[y],st:"League"});
+  for(var d=1;d<=rem/2;d++)for(var z=0;z<m0;z++)fx.push({a:t[z],b:t[(z+d)%m0],st:"League"});
+  return fx}
+ var m=m0;
+ for(var r=0;r<n;r++){var k=r%(m-1),arr=[t[0]];
+  for(var j=1;j<m;j++)arr.push(t[1+((j-1+k)%(m-1))]);
+  for(var q=0;q<m/2;q++)if(arr[q]>=0&&arr[m-1-q]>=0)fx.push({a:arr[q],b:arr[m-1-q],st:"League"})}
+ return fx}
+var pendM=false;
+$("me").onclick=function(){if(needOrg())return;var p=$("mep"),m=$("mmsg");
+ if(p.classList.contains("hide")){$("mnum").value=MN||"";p.classList.remove("hide");this.textContent="Save matches";m.textContent="Type how many matches each team plays, then click Save matches.";return}
+ var n=parseInt($("mnum").value,10);
+ if(isNaN(n)||n<0||n>30){m.textContent="Enter a number from 0 to 30.";return}
+ var ca=ACT.filter(Boolean).length;if(ca%2&&n%2){m.textContent="With "+ca+" teams, every team can play exactly "+(ca-1)+" matches (each team against every other team once), or any other even number of matches. "+n+" each is not possible, because "+ca+" teams x "+n+" matches = "+(ca*n)+" team slots and a match needs 2 teams. Choose an even number, or add or remove a team.";return}
+ if(fi("Semi-final 1")>=0||fi("Semi-final 2")>=0||fi("Final")>=0){m.textContent="Semi finals / Final already exist. Delete them first (Score & Schedule tab).";return}
+ var old=FX.length,hasR=FX.some(function(f){return f.r});
+ if(old&&!pendM){pendM=true;m.textContent="This replaces the "+old+" existing match(es)"+(hasR?" and their results":"")+". Click Save matches again to confirm.";return}
+ pendM=false;MN=n;FX=genFx(n);SC={};lastK=-1;save();p.classList.add("hide");this.textContent="Edit matches";m.textContent="Saved. Each team plays "+n+" match(es): "+FX.length+" matches in the schedule. Enter results in the Score & Schedule tab.";render()};
+var SCLOG=false;
+var lastK=-1;
+function scGate(){$("slg").classList.toggle("hide",SCLOG);$("sbody").classList.toggle("hide",!SCLOG)}
+function scLogin(){if(window.MPLSupabase)window.MPLSupabase.login("scorer")}
+$("slb").onclick=scLogin;$("slus").onchange=function(){$("slu").type=this.checked?"text":"password"};$("slp").onkeydown=function(e){if(e.key==="Enter")scLogin()};
+function inn(k,n){return SC[k+"-"+n]}
+function tpl(t){var n=[];if(OWN[t])n.push(OWN[t]);(S.icons||[]).forEach(function(x){if(x.team===TEAMS[t])n.push(x.name)});S.purchases.forEach(function(p){if(p.team===TEAMS[t])n.push(p.name)});return n}
+function xiOf(k,t){var f=FX[k],l=t===f.a?f.xa:f.xb;return(l&&l.length)?l:tpl(t)}
+function sTot(g){var r=0,w=0,l=0;g.balls.forEach(function(b){r+=b.r+b.x;if(b.w)w++;l+=b.l});return{r:r,w:w,l:l,ov:Math.floor(l/6)+"."+(l%6)}}
+function maxW(k,g){return Math.max(xiOf(k,g.bat).length-1,1)}
+function curInn(k){var g1=inn(k,1);return(g1&&g1.done)?2:1}
+function tgt(k){var g1=inn(k,1);return g1?sTot(g1).r+1:0}
+function othr(k,t){var f=FX[k];return t===f.a?f.b:f.a}
+function sget(k,n){var key=k+"-"+n;if(!SC[key]){var f=FX[k],g1=SC[k+"-1"];SC[key]={bat:n===2?othr(k,g1.bat):f.first,balls:[],st:"",ns:"",bw:"",done:0,lb:""}}return SC[key]}
+function autoEnd(k,n){var g=inn(k,n),f=FX[k];if(!g||g.done)return;var T=sTot(g);if(f.ov&&T.l>=f.ov*6)g.done=1;else if(T.w>=maxW(k,g))g.done=1;else if(n===2&&T.r>=tgt(k))g.done=1}
+function refreshResult(k){var f=FX[k];if(f.manual)return;var g1=inn(k,1),g2=inn(k,2);
+ if(g1&&g1.done&&g2&&g2.done){var t1=sTot(g1),t2=sTot(g2),a1=g1.bat===f.a,q=function(g,T){return(T.w>=maxW(k,g)&&T.w>0&&f.ov)?String(f.ov):T.ov};
+  var ra=a1?t1.r:t2.r,rb=a1?t2.r:t1.r;f.fb=a1?1:2;f.ra=String(ra);f.rb=String(rb);f.oa=a1?q(g1,t1):q(g2,t2);f.ob=a1?q(g2,t2):q(g1,t1);f.r=ra>rb?1:(rb>ra?2:3)}
+ else{delete f.r;delete f.fb;delete f.ra;delete f.rb;delete f.oa;delete f.ob}}
+function rtxt(k){var f=FX[k];if(!f.r)return"";if(f.manual)return f.mt||"Result declared";var g1=inn(k,1),g2=inn(k,2);if(!g1||!g2)return"";
+ var t1=sTot(g1),t2=sTot(g2);if(f.r===3)return"Match tied";
+ if(t1.r>t2.r){var d=t1.r-t2.r;return TEAMS[g1.bat]+" won by "+d+(d===1?" run":" runs")}
+ var wk=maxW(k,g2)-t2.w,bl=f.ov?f.ov*6-t2.l:0;return TEAMS[g2.bat]+" won by "+wk+(wk===1?" wicket":" wickets")+(bl>0?" ("+bl+" balls left)":"")}
+function dis(b){var w=b.bw;switch(b.wk){case"Bowled":return"b "+w;case"Caught":return(b.fl&&b.fl!==w)?"c "+b.fl+" b "+w:"c & b "+w;case"LBW":return"lbw b "+w;case"Stumped":return"st "+(b.fl||"?")+" b "+w;case"Run out":return"run out"+(b.fl?" ("+b.fl+")":"");case"Hit wicket":return"hit wicket b "+w}return b.wk.toLowerCase()}
+function summ(k,n){var g=inn(k,n),bat=[],bi={},bw=[],bwi={},ex={wd:0,nb:0,b:0,lb:0,pen:0},fow=[],ovs=[],part=[],cum=0,lg=0,wk=0,ps={r:0,b:0};
+ if(!g)return null;
+ function B(nm){if(!bi[nm]){bi[nm]={n:nm,r:0,b:0,f4:0,s6:0,out:0,how:""};bat.push(bi[nm])}return bi[nm]}
+ function W(nm){if(!bwi[nm]){bwi[nm]={n:nm,l:0,r:0,w:0,md:0,wd:0,nb:0,ov:{},ol:{}};bw.push(bwi[nm])}return bwi[nm]}
+ g.balls.forEach(function(b){var o=Math.floor(lg/6),pp=b.p.split("|"),bt=B(b.bt),nt=B(pp[1]),bo=W(b.bw);
+  bt.r+=b.r;bt.b+=b.f;if(b.r===4&&b.ty!=="bye"&&b.ty!=="lb")bt.f4++;if(b.r===6)bt.s6++;
+  if(b.ty==="wd")ex.wd+=b.x;else if(b.ty==="nb")ex.nb+=b.x;else if(b.ty==="bye")ex.b+=b.x;else if(b.ty==="lb")ex.lb+=b.x;else if(b.ty==="pen")ex.pen+=b.x;
+  var chg=b.r+((b.ty==="wd"||b.ty==="nb")?b.x:0);bo.r+=chg;bo.l+=b.l;if(b.ty==="wd")bo.wd++;if(b.ty==="nb")bo.nb++;
+  bo.ov[o]=(bo.ov[o]||0)+chg;bo.ol[o]=(bo.ol[o]||0)+b.l;
+  cum+=b.r+b.x;ps.r+=b.r+b.x;ps.b+=b.f;
+  var ob=ovs[o]||(ovs[o]={bw:b.bw,r:0,w:0});ob.r+=b.r+b.x;
+  if(b.ty==="ret"&&!b.w){var rb=B(b.out);rb.how="retired hurt"}
+  if(b.w){wk++;ob.w++;var x=B(b.out);x.out=1;x.how=dis(b);if(["Bowled","Caught","LBW","Stumped","Hit wicket"].indexOf(b.wk)>=0)bo.w++;
+   fow.push({w:wk,s:cum,n:b.out,o:Math.floor(lg/6)+"."+(lg%6+(b.l?1:0))});part.push({a:b.bt,b:pp[1],r:ps.r,b2:ps.b});ps={r:0,b:0}}
+  lg+=b.l});
+ bw.forEach(function(x){Object.keys(x.ol).forEach(function(o){if(x.ol[o]===6&&x.ov[o]===0)x.md++})});
+ return{bat:bat,bw:bw,ex:ex,fow:fow,ovs:ovs,part:part,cur:ps,T:sTot(g),g:g}}
+function lab(g,i){var lg=0,j;for(j=0;j<i;j++)lg+=g.balls[j].l;var b=g.balls[i];return Math.floor(lg/6)+"."+(lg%6+(b.l?1:0))}
+function cmt(g,i){var b=g.balls[i],pp=b.p.split("|"),t;
+ if(b.ty==="ret")t=b.out+" retires ("+(b.w?"out":"hurt")+")";
+ else{t=b.ty==="n"?(b.r===0?"no run":b.r===4?"FOUR":b.r===6?"SIX":b.r+(b.r===1?" run":" runs")):b.ty==="wd"?"wide"+(b.x>1?" +"+(b.x-1):""):b.ty==="nb"?"no ball"+(b.r?", "+b.r+" off the bat":""):b.ty==="bye"?b.x+" bye"+(b.x>1?"s":""):b.ty==="lb"?b.x+" leg bye"+(b.x>1?"s":""):"penalty "+b.x+" runs";
+  if(b.w)t="OUT! "+b.wk+" - "+b.out+" ("+t+")"}
+ return lab(g,i)+"  "+b.bw+" to "+b.bt+": "+t}
+function chip(b){var t=b.ty==="ret"?"Ret":(b.w?"W":String(b.r+b.x));if(b.ty==="wd")t+="wd";else if(b.ty==="nb")t+="nb";else if(b.ty==="bye")t+="b";else if(b.ty==="lb")t+="lb";else if(b.ty==="pen")t+="pen";return'<span class="bl'+(b.w?' bw':'')+'">'+t+'</span>'}
+function rr(r,l){return l?(r*6/l).toFixed(2):"-"}
+function innHtml(k,n){var f=FX[k],m=summ(k,n);if(!m)return"";var g=m.g,T=m.T,sq=xiOf(k,g.bat),h='<h3 class="ih">'+esc(TEAMS[g.bat])+' - Innings '+n+': '+T.r+'/'+T.w+' ('+T.ov+' ov) <span class="mu2">Run rate '+rr(T.r,T.l)+'</span></h3>';
+ h+='<div class="sc"><table><thead><tr><th>Batsman</th><th>Dismissal</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead><tbody>'+m.bat.map(function(x){var cur=!x.out&&!x.how&&(g.st===x.n||g.ns===x.n)&&!g.done;return'<tr><td>'+esc(x.n)+(cur?(g.st===x.n?' *':''):'')+'</td><td>'+esc(x.how||"not out")+'</td><td><b>'+x.r+'</b></td><td>'+x.b+'</td><td>'+x.f4+'</td><td>'+x.s6+'</td><td>'+(x.b?(x.r*100/x.b).toFixed(1):"-")+'</td></tr>'}).join("")+'</tbody></table></div>';
+ var dnb=sq.filter(function(p){return!m.bat.some(function(x){return x.n===p})});if(dnb.length)h+='<div class="mu2">Did not bat: '+dnb.map(esc).join(", ")+'</div>';
+ var e=m.ex,et=e.wd+e.nb+e.b+e.lb+e.pen;h+='<div style="margin:6px 0"><b>Extras: '+et+'</b> <span class="mu2">(wd '+e.wd+', nb '+e.nb+', b '+e.b+', lb '+e.lb+', pen '+e.pen+')</span> &nbsp; <b>Total: '+T.r+'/'+T.w+' ('+T.ov+' ov)</b></div>';
+ if(m.fow.length)h+='<div class="mu2">Fall of wickets: '+m.fow.map(function(x){return x.s+'-'+x.w+' ('+esc(x.n)+', '+x.o+' ov)'}).join(", ")+'</div>';
+ h+='<div class="sc"><table><thead><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th><th>Wd</th><th>Nb</th></tr></thead><tbody>'+m.bw.map(function(x){return'<tr><td>'+esc(x.n)+'</td><td>'+Math.floor(x.l/6)+"."+(x.l%6)+'</td><td>'+x.md+'</td><td>'+x.r+'</td><td><b>'+x.w+'</b></td><td>'+rr(x.r,x.l)+'</td><td>'+x.wd+'</td><td>'+x.nb+'</td></tr>'}).join("")+'</tbody></table></div>';
+ if(m.part.length||m.cur.r)h+='<div class="mu2" style="margin-top:6px">Partnerships: '+m.part.map(function(x,i){return(i+1)+'. '+esc(x.a)+' &amp; '+esc(x.b)+' '+x.r+' ('+x.b2+')'}).join(" | ")+(m.cur.r&&!g.done?' | current '+m.cur.r+' ('+m.cur.b+')':'')+'</div>';
+ if(m.ovs.length)h+='<div class="mu2" style="margin-top:4px">Over by over: '+m.ovs.map(function(o,i){return'<b>'+(i+1)+'</b>:'+o.r+(o.w?'/'+o.w+'w':'')}).join("  ")+'</div>';
+ return h}
+function cardHtml(k){var f=FX[k],h='<div class="how">'+esc(status(k))+'</div>';
+ var meta=[f.venue,f.dt&&f.dt.replace("T"," ")].filter(Boolean).join(" · ");if(meta)h+='<div class="mu2">'+esc(meta)+'</div>';
+ if(f.toss!==undefined&&f.toss!==null&&f.started)h+='<div class="mu2">Toss: '+esc(TEAMS[f.toss])+' won and chose to '+(f.dec==="bowl"?"bowl":"bat")+'. '+(f.ov?f.ov+' overs per innings.':'')+'</div>';
+ [1,2].forEach(function(n){h+=innHtml(k,n)});
+ if(f.pom)h+='<div class="sm" style="margin-top:8px">Player of the Match: <b>'+esc(f.pom)+'</b></div>';return h}
+function cardRows(k){var f=FX[k],R=[];R.push(["Match "+(k+1)+": "+TEAMS[f.a]+" vs "+TEAMS[f.b]+" - "+status(k)]);
+ var meta=[f.venue,f.dt&&f.dt.replace("T"," ")].filter(Boolean).join(", ");if(meta)R.push(["Venue / time: "+meta]);
+ [1,2].forEach(function(n){var m=summ(k,n);if(!m)return;var T=m.T,g=m.g;R.push([]);R.push([TEAMS[g.bat]+" - Innings "+n+": "+T.r+"/"+T.w+" ("+T.ov+" ov), run rate "+rr(T.r,T.l)]);
+  R.push(["Batsman","Dismissal","R","B","4s","6s","SR"]);m.bat.forEach(function(x){R.push([x.n,x.how||"not out",x.r,x.b,x.f4,x.s6,x.b?(x.r*100/x.b).toFixed(1):"-"])});
+  var e=m.ex;R.push(["Extras: "+(e.wd+e.nb+e.b+e.lb+e.pen)+" (wd "+e.wd+", nb "+e.nb+", b "+e.b+", lb "+e.lb+", pen "+e.pen+")   Total: "+T.r+"/"+T.w+" ("+T.ov+" ov)"]);
+  if(m.fow.length)R.push(["Fall of wickets: "+m.fow.map(function(x){return x.s+"-"+x.w+" ("+x.n+", "+x.o+" ov)"}).join(", ")]);
+  R.push(["Bowler","O","M","R","W","Econ","Wd","Nb"]);m.bw.forEach(function(x){R.push([x.n,Math.floor(x.l/6)+"."+(x.l%6),x.md,x.r,x.w,rr(x.r,x.l),x.wd,x.nb])});
+  if(m.part.length)R.push(["Partnerships: "+m.part.map(function(x,i){return(i+1)+". "+x.a+" & "+x.b+" "+x.r+" ("+x.b2+")"}).join(" | ")])});
+ if(f.pom)R.push(["Player of the Match: "+f.pom]);return R}
+function later(f){var st=stg(f);return st==="League"?(fi("Semi-final 1")>=0||fi("Semi-final 2")>=0||fi("Final")>=0):(st==="Final"?false:fi("Final")>=0)}
+var editOK=-1,XISEL={a:{},b:{}};
+function opts(list,val,ph,excl){return'<option value="">'+ph+'</option>'+list.filter(function(x){return x===val||excl.indexOf(x)<0}).map(function(x){return'<option value="'+esc(x)+'"'+(x===val?' selected':'')+'>'+esc(x)+'</option>'}).join("")}
+function outsOf(g){return g.balls.filter(function(b){return b.w&&b.wk!=="Retired hurt"}).map(function(b){return b.out})}
+function bowledBy(g,nm){var c=0;g.balls.forEach(function(b){if(b.bw===nm)c+=b.l});return c}
+function inf(k){return $("smsg")}
+function scRender(){scGate();if(!SCLOG)return;
+ var sm=$("sm"),cur=sm.value;
+ sm.innerHTML='<option value="">- select a match -</option>'+FX.map(function(f,k){return'<option value="'+k+'"'+(String(k)===cur?' selected':'')+'>Match '+(k+1)+' ['+esc(stg(f))+']: '+esc(TEAMS[f.a])+' vs '+esc(TEAMS[f.b])+'</option>'}).join("");
+ $("sch").innerHTML=FX.length?FX.map(function(f,k){var meta=[f.venue,f.dt&&f.dt.replace("T"," ")].filter(Boolean).join(" · ");return'<div class="fr"><span class="fn">Match '+(k+1)+'</span><span class="fv">'+tl(f.a)+' &nbsp;vs&nbsp; '+tl(f.b)+' <span class="mu2">'+esc(stg(f))+(meta?' · '+esc(meta):'')+'</span><div class="'+(f.r?'how':'mu2')+'">'+esc(status(k))+'</div></span><span><button class="btn wb sm2" data-sc="'+k+'">'+(f.r?'Edit result':(f.started?'Continue scoring':'Start scoring'))+'</button></span></div>'}).join(""):'<div class="mu2">No matches yet. Use Edit matches on the Match Table tab.</div>';
+ var kv=sm.value;$("scb").style.display=kv===""?"none":"block";
+ if(kv===""){lastK=-1;$("scard").innerHTML='<div class="mu2">Select a match to see its scorecard.</div>';return}
+ var k=+kv,f=FX[k];$("scard").innerHTML=cardHtml(k);
+ if(document.activeElement!==$("mvn"))$("mvn").value=f.venue||"";if(document.activeElement!==$("mdt"))$("mdt").value=f.dt||"";
+ var started=!!f.started;$("sset").style.display=started?"none":"block";$("sliv").style.display=started?"block":"none";
+ var pl=[].concat(xiOf(k,f.a),xiOf(k,f.b));$("pomS").innerHTML='<option value="">- Player of the Match -</option>'+pl.map(function(x){return'<option'+(x===f.pom?' selected':'')+'>'+esc(x)+'</option>'}).join("");
+ var rt=+$("rpt").value;if(rt!==f.a&&rt!==f.b)rt=f.a;$("rpt").innerHTML=[f.a,f.b].map(function(t){return'<option value="'+t+'"'+(t===rt?' selected':'')+'>'+esc(TEAMS[t])+'</option>'}).join("");
+ var xi=xiOf(k,rt);$("rpo").innerHTML='<option value="">leaves (XI)</option>'+xi.map(function(x){return'<option>'+esc(x)+'</option>'}).join("");
+ $("rpi").innerHTML='<option value="">comes in (substitute)</option>'+tpl(rt).filter(function(x){return xi.indexOf(x)<0}).map(function(x){return'<option>'+esc(x)+'</option>'}).join("");
+ $("drs").style.display="block";
+ if(!started){
+  if(lastK!==k){lastK=k;$("ovn").value=f.ov||"";$("mob").value=f.mo||"";XISEL={a:{},b:{}};
+   $("tw").innerHTML='<option value="">- toss won by -</option><option value="'+f.a+'">'+esc(TEAMS[f.a])+'</option><option value="'+f.b+'">'+esc(TEAMS[f.b])+'</option>';
+   [["a",f.a],["b",f.b]].forEach(function(p){var l=tpl(p[1]);$("x"+p[0]+"_t").textContent=TEAMS[p[1]]+" - Playing XI ("+l.length+" players)";
+    $("x"+p[0]+"_l").innerHTML=l.map(function(nm){XISEL[p[0]][nm]=true;return'<label class="sh"><input type="checkbox" checked data-xi="'+p[0]+'" data-n="'+esc(nm)+'"> '+esc(nm)+'</label>'}).join("")||'<div class="mu2">No players yet</div>'})}
+  return}
+ var n=curInn(k),g1=inn(k,1),g=inn(k,n)||{bat:n===2?othr(k,g1.bat):f.first,balls:[],st:"",ns:"",bw:"",done:0,lb:""},bt=g.bat,bl=othr(k,bt),T=sTot(g),sm2=summ(k,n)||{bat:[],bw:[],cur:{r:0,b:0}},complete=!!f.r;
+ var gb=function(nm){return sm2.bat.filter(function(x){return x.n===nm})[0]},gw=function(nm){return sm2.bw.filter(function(x){return x.n===nm})[0]};
+ var info='<div class="stot">'+esc(TEAMS[bt])+' '+T.r+'/'+T.w+' <span class="mu2">('+T.ov+(f.ov?' / '+f.ov:'')+' ov)</span></div><div class="mu2">Run rate '+rr(T.r,T.l)+(n===2?' · Target '+tgt(k)+' · Need '+Math.max(tgt(k)-T.r,0)+' from '+Math.max((f.ov||0)*6-T.l,0)+' balls · Required rate '+((f.ov*6-T.l)>0?(Math.max(tgt(k)-T.r,0)*6/(f.ov*6-T.l)).toFixed(2):"-"):'')+'</div>';
+ var bs=gb(g.st),bn=gb(g.ns),bo=gw(g.bw);
+ info+='<div style="margin:6px 0">'+(g.st?'<b>'+esc(g.st)+' *</b> '+(bs?bs.r+' ('+bs.b+')':'0 (0)'):'')+(g.ns?' &nbsp; '+esc(g.ns)+' '+(bn?bn.r+' ('+bn.b+')':'0 (0)'):'')+(g.bw?' &nbsp; | Bowler: <b>'+esc(g.bw)+'</b> '+(bo?Math.floor(bo.l/6)+'.'+(bo.l%6)+'-'+bo.md+'-'+bo.r+'-'+bo.w:'0.0-0-0-0'):'')+'</div>';
+ info+='<div class="mu2">Partnership: '+sm2.cur.r+' ('+sm2.cur.b+' balls) · Last 6 balls: '+(g.balls.slice(-6).map(chip).join("")||"-")+'</div>';
+ if(n===2&&!(inn(k,2)&&inn(k,2).balls.length)&&!complete)info+='<div class="how" style="margin-top:6px">Innings break. Target '+tgt(k)+'. Select the openers and the bowler for the 2nd innings.</div>';
+ if(f.paused)info+='<div class="how">Match is paused.</div>';
+ if(complete)info+='<div class="how" style="margin-top:6px">'+esc(rtxt(k)||status(k))+'</div>';
+ $("sinfo").innerHTML=info;
+ var cm="";for(var i=g.balls.length-1;i>=Math.max(0,g.balls.length-8);i--)cm+='<div class="ov">'+esc(cmt(g,i))+'</div>';$("scm").innerHTML=cm;
+ $("sctl").style.display=complete?"none":"block";$("sfin").style.display=complete?"block":"none";
+ var outs=outsOf(g),avl=xiOf(k,bt).filter(function(x){return outs.indexOf(x)<0});
+ $("ss").innerHTML=opts(avl,g.st,"- striker -",[g.ns]);$("sn").innerHTML=opts(avl,g.ns,"- non-striker -",[g.st]);
+ var o0=T.l>0&&T.l%6===0,mo=f.mo||0;
+ $("sw").innerHTML='<option value="">- bowler -</option>'+xiOf(k,bl).map(function(x){var mx=mo>0&&bowledBy(g,x)>=mo*6,lb=o0&&g.lb===x,d=(mx||lb)&&x!==g.bw;return'<option value="'+esc(x)+'"'+(x===g.bw?' selected':'')+(d?' disabled':'')+'>'+esc(x)+(d?(mx?' (max overs done)':' (bowled last over)'):'')+'</option>'}).join("");
+ $("sout").textContent=(outs.length?"Out: "+outs.join(", "):"")+(mo?"   Max "+mo+" over(s) per bowler":"");
+ $("wo").innerHTML=[g.st,g.ns].filter(Boolean).map(function(x,i){return'<option value="'+(x===g.st?"st":"ns")+'">'+esc(x)+(x===g.st?" (striker)":" (non-striker)")+'</option>'}).join("");
+ $("wf").innerHTML='<option value="">fielder (optional)</option>'+xiOf(k,bl).map(function(x){return'<option>'+esc(x)+'</option>'}).join("");
+ $("pbt").textContent=f.paused?"Resume match":"Pause match"}
+function rec(k,runs,wk){var n=curInn(k),f=FX[k],m=$("smsg");m.textContent="";
+ if(f.paused){m.textContent="The match is paused. Click Resume match.";return}
+ if(f.r){m.textContent="This match is complete.";return}
+ if(n===2&&!inn(k,1).done){m.textContent="Complete the 1st innings first.";return}
+ var g=sget(k,n);
+ if(g.done){m.textContent="This innings is complete.";return}
+ if(!g.st||!g.ns||!g.bw){m.textContent="Select the striker, non-striker and bowler first.";return}
+ if(g.st===g.ns){m.textContent="Striker and non-striker must be different players.";return}
+ var outs=outsOf(g);if(outs.indexOf(g.st)>=0||outs.indexOf(g.ns)>=0){m.textContent="An out player cannot bat again. Select another batsman.";return}
+ var T0=sTot(g),mo=f.mo||0;
+ if(mo>0&&bowledBy(g,g.bw)>=mo*6){m.textContent=g.bw+" has bowled the maximum "+mo+" over(s). Select another bowler.";return}
+ if(T0.l>0&&T0.l%6===0&&g.lb===g.bw){m.textContent=g.bw+" bowled the last over. Select another bowler.";return}
+ var ty=$("sk").value||"n",b={ty:ty,r:0,x:0,l:1,f:1,w:0,wk:"",out:"",fl:"",bt:g.st,bw:g.bw,lb:g.lb,p:g.st+"|"+g.ns+"|"+g.bw},run=runs;
+ if(ty==="n")b.r=runs;else if(ty==="wd"){b.x=1+runs;b.l=0;b.f=0}else if(ty==="nb"){b.x=1;b.r=runs;b.l=0}else if(ty==="bye"||ty==="lb")b.x=runs;else if(ty==="pen"){b.x=runs;b.l=0;b.f=0;run=0}
+ if(wk){var rt=wk.type.indexOf("Retired")===0;
+  if(!rt&&ty==="nb"&&wk.type!=="Run out"){m.textContent="Only a run out is possible on a no ball.";return}
+  if(!rt&&ty==="wd"&&["Stumped","Run out","Hit wicket"].indexOf(wk.type)<0){m.textContent="Only stumped, run out or hit wicket is possible on a wide.";return}
+  b.wk=wk.type;b.out=wk.who==="ns"?g.ns:g.st;b.fl=wk.fl||"";b.w=wk.type==="Retired hurt"?0:1;
+  if(rt){b.ty="ret";b.l=0;b.f=0;b.r=0;b.x=0;run=0}else if(ty==="n"){b.r=wk.runs||0;run=b.r}}
+ g.balls.push(b);
+ if(run%2===1){var t=g.st;g.st=g.ns;g.ns=t}
+ if(wk){if(g.st===b.out)g.st="";else if(g.ns===b.out)g.ns="";m.textContent=(b.w?"Wicket! ":"")+"Select the new batsman."}
+ var T=sTot(g);if(b.l&&T.l%6===0){g.lb=g.bw;var t2=g.st;g.st=g.ns;g.ns=t2;g.bw="";if(!wk)m.textContent="Over complete. Select the next bowler."}
+ $("sk").value="n";autoEnd(k,n);refreshResult(k);
+ if(g.done)m.textContent=f.r?"Match complete: "+rtxt(k):"Innings complete. Start the 2nd innings by selecting the openers and bowler.";
+ save();render()}
+function doUndo(k){var f=FX[k],g2=inn(k,2),g=(g2&&g2.balls.length)?g2:inn(k,1);if(!g||!g.balls.length){$("smsg").textContent="Nothing to undo.";return}
+ var lb=g.balls.pop(),pp=lb.p.split("|");g.st=pp[0];g.ns=pp[1];g.bw=pp[2];g.lb=lb.lb||"";g.done=0;
+ if(g===inn(k,1)&&g2&&!g2.balls.length)delete SC[k+"-2"];
+ if(f.manual){delete f.manual;delete f.mt;delete f.r}
+ refreshResult(k);save();render()}
+var pendE=null;
+$("sliv").onclick=function(e){var r=e.target.getAttribute("data-r"),a=e.target.getAttribute("data-a"),k=+$("sm").value,f=FX[k];
+ if(r!==null){rec(k,+r,null);return}
+ if(a==="X"){if(f.paused||f.r)return;$("wkp").classList.toggle("hide");return}
+ if(a==="U"){if(f.r&&editOK!==k)askPw("Enter your Supabase password to edit this result",function(){editOK=k;doUndo(k)});else doUndo(k);return}
+ if(a==="P"){f.paused=f.paused?0:1;save();render();return}
+ if(a==="E"){var n=curInn(k);if(pendE!==k){pendE=k;e.target.textContent="Sure? Click again";setTimeout(function(){pendE=null;render()},3000);return}pendE=null;var g=sget(k,n);g.done=1;refreshResult(k);save();render()}};
+$("wok").onclick=function(){var k=+$("sm").value;rec(k,0,{type:$("wt").value,who:$("wo").value,fl:$("wf").value,runs:+$("wr").value});$("wkp").classList.add("hide")};
+$("wcx").onclick=function(){$("wkp").classList.add("hide")};
+$("ss").onchange=function(){var k=+$("sm").value,g=sget(k,curInn(k));g.st=this.value;save();render()};
+$("sn").onchange=function(){var k=+$("sm").value,g=sget(k,curInn(k));g.ns=this.value;save();render()};
+$("sw").onchange=function(){var k=+$("sm").value,g=sget(k,curInn(k));g.bw=this.value;save();render()};
+$("sm").onchange=function(){editOK=-1;lastK=-1;$("smsg").textContent="";render()};
+$("sset").onchange=function(e){var s=e.target.getAttribute("data-xi");if(s)XISEL[s][e.target.getAttribute("data-n")]=e.target.checked};
+$("mst0").onclick=function(){var k=+$("sm").value,f=FX[k],m=$("smsg"),ov=parseInt($("ovn").value,10),mo=parseInt($("mob").value,10)||0;
+ if(isNaN(ov)||ov<1){m.textContent="Enter the overs per innings.";return}
+ if($("tw").value===""){m.textContent="Select the toss winner.";return}
+ var xa=Object.keys(XISEL.a).filter(function(x){return XISEL.a[x]}),xb=Object.keys(XISEL.b).filter(function(x){return XISEL.b[x]});
+ if(xa.length<2||xb.length<2){m.textContent="Select at least 2 players for each team.";return}
+ f.ov=ov;f.mo=mo;f.toss=+$("tw").value;f.dec=$("te").value;f.xa=xa;f.xb=xb;f.first=f.dec==="bat"?f.toss:othr(k,f.toss);f.started=1;sget(k,1);m.textContent="";save();lastK=-1;render()};
+$("mvn").oninput=function(){var k=+$("sm").value;if(FX[k]){FX[k].venue=this.value;save()}};
+$("mdt").onchange=function(){var k=+$("sm").value;if(FX[k]){FX[k].dt=this.value;save();render()}};
+$("pomS").onchange=function(){var k=+$("sm").value;if(FX[k]){FX[k].pom=this.value;save();render()}};
+$("rpt").onchange=function(){render()};
+$("rpb").onclick=function(){var k=+$("sm").value,f=FX[k],t=+$("rpt").value,o=$("rpo").value,i=$("rpi").value,m=$("smsg");if(!f||!o||!i){m.textContent="Choose who leaves and who comes in.";return}
+ var key=t===f.a?"xa":"xb",c=xiOf(k,t).slice(),ix=c.indexOf(o);if(ix<0)return;c[ix]=i;f[key]=c;
+ [1,2].forEach(function(n){var g=inn(k,n);if(g){if(g.st===o)g.st="";if(g.ns===o)g.ns="";if(g.bw===o)g.bw=""}});m.textContent=o+" replaced by "+i+".";save();render()};
+$("drb").onclick=function(){var k=+$("sm").value,f=FX[k],v=$("dr").value,m=$("smsg");if(!f||!v)return;
+ if(f.r&&editOK!==k){askPw("Enter your Supabase password to edit this result",function(){editOK=k;$("drb").onclick()});return}
+ f.manual=1;f.r=v==="nr"?4:(v==="a"?1:(v==="b"?2:3));f.mt=v==="nr"?"No result":(v==="tie"?"Match tied (declared)":TEAMS[v==="a"?f.a:f.b]+" won (declared)");delete f.fb;delete f.ra;delete f.rb;delete f.oa;delete f.ob;m.textContent="Result declared: "+f.mt;save();render()};
+$("clb").onclick=function(){var k=+$("sm").value,f=FX[k],m=$("smsg");if(!f)return;
+ if(later(f)){m.textContent="Later stages (semi finals / final) already exist. Delete them first.";return}
+ askPw("Enter your Supabase password to clear this match",function(){delete SC[k+"-1"];delete SC[k+"-2"];["r","fb","ra","rb","oa","ob","started","first","paused","manual","mt","pom","toss","dec"].forEach(function(x){delete f[x]});editOK=-1;lastK=-1;m.textContent="Match cleared.";save();render()})};
+function goForm(k){$("sm").value=String(k);lastK=-1;$("smsg").textContent="";render();try{$("rcard").scrollIntoView({behavior:"smooth",block:"start"})}catch(x){}}
+$("sch").onclick=function(e){var b=e.target.closest?e.target.closest("[data-sc]"):null;if(!b)return;var k=+b.getAttribute("data-sc");
+ if(FX[k]&&FX[k].r&&editOK!==k){askPw("Enter your Supabase password to edit this result",function(){editOK=k;goForm(k)});return}
+ goForm(k)};
+function ovf(o){var b=Math.round(o*6);return Math.floor(b/6)+"."+(b%6)}
+$("mcs").onchange=function(){render()};
+
+function cc(v){v=String(v==null?"":v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function toCsv(rows){return rows.map(function(r){return r.map(cc).join(",")}).join("\r\n")}
+function toast(t){var e=$("toast");e.textContent=t;e.classList.remove("hide");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.add("hide")},5000)}
+var HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+var HB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+function pdfBytes(title,rows){
+ var W=842,H=595,M=36,CW=W-2*M,FS=10.5,LH=14,PD=6,pages=[],ops=null,yc=0;
+ function cl(v){return String(v==null?"":v).replace(/\u00b7|\u2013|\u2014/g,"-").replace(/[^\x20-\x7e\xa0-\xff]/g,"?")}
+ function tw(t,s,b){var w=0,a=b?HB:HW;for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);w+=(c>=32&&c<=126)?a[c-32]:556}return w*s/1000}
+ function wrap(t,w,s,b){var words=t.split(" "),L=[],cur="";
+  words.forEach(function(wd){var x=cur?cur+" "+wd:wd;if(!cur||tw(x,s,b)<=w)cur=x;else{L.push(cur);cur=wd}});L.push(cur);
+  var out=[];L.forEach(function(l){while(l.length>1&&tw(l,s,b)>w){var k=l.length;while(k>1&&tw(l.slice(0,k),s,b)>w)k--;out.push(l.slice(0,k));l=l.slice(k)}out.push(l)});return out}
+ function es(t){return t.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)")}
+ function txt(x,yt,t,s,b,c){ops.push("BT /F"+(b?2:1)+" "+s+" Tf "+c+" rg "+x.toFixed(1)+" "+(H-yt-s).toFixed(1)+" Td ("+es(t)+") Tj ET")}
+ function rect(x,yt,w,h,c){ops.push(c+" rg "+x.toFixed(1)+" "+(H-yt-h).toFixed(1)+" "+w.toFixed(1)+" "+h.toFixed(1)+" re f")}
+ function hl(x1,x2,y,c){ops.push(c+" RG 0.6 w "+x1.toFixed(1)+" "+(H-y).toFixed(1)+" m "+x2.toFixed(1)+" "+(H-y).toFixed(1)+" l S")}
+ var NAVY="0.12 0.23 0.54",DK="0.08 0.08 0.1",GR="0.4 0.4 0.45";
+ function newPage(first){ops=[];pages.push(ops);yc=M;if(first){rect(0,0,W,58,NAVY);txt(M,16,cl(title),20,true,"1 1 1");txt(M,41,"Generated: "+cl(new Date().toLocaleString()),9,false,"0.85 0.9 1");yc=76}}
+ newPage(true);
+ var i=0;
+ while(i<rows.length){var r=rows[i];
+  if(!r.length){yc+=8;i++;continue}
+  if(r.length===1){var L=wrap(cl(r[0]),CW,13,true);if(yc+L.length*17+24>H-M-20)newPage();yc+=6;L.forEach(function(l){txt(M,yc,l,13,true,NAVY);yc+=17});yc+=3;i++;continue}
+  var blk=[];while(i<rows.length&&rows[i].length>1){blk.push(rows[i].map(cl));i++}
+  var nc=0;blk.forEach(function(x){nc=Math.max(nc,x.length)});
+  var nat=[],tot=0,j;for(j=0;j<nc;j++){var mx=0;blk.forEach(function(x,q){mx=Math.max(mx,tw(x[j]||"",FS,q===0))});nat[j]=mx+2*PD+4;tot+=nat[j]}
+  var w=nat.map(function(v){return tot>CW?Math.max(v*CW/tot,46):v});
+  var t2=w.reduce(function(a,b){return a+b},0);if(t2>CW){var f=CW/t2;w=w.map(function(v){return v*f})}
+  var drawRow=function(x,q,head){var cells=[],hh=0;for(var c=0;c<nc;c++){var ls=wrap(x[c]||"",w[c]-2*PD,FS,head);cells.push(ls);hh=Math.max(hh,ls.length)}
+   var h=hh*LH+2*PD-2;
+   if(yc+h+(head?36:0)>H-M-24){newPage();if(!head)drawRow(blk[0],0,true)}
+   if(head)rect(M,yc,w.reduce(function(a,b){return a+b},0),h,"0.86 0.9 1");else if(q%2===0)rect(M,yc,w.reduce(function(a,b){return a+b},0),h,"0.955 0.965 0.99");
+   var cx=M;for(c=0;c<nc;c++){cells[c].forEach(function(l,k){txt(cx+PD,yc+PD-1+k*LH,l,FS,head,DK)});cx+=w[c]}
+   yc+=h;hl(M,M+w.reduce(function(a,b){return a+b},0),yc,"0.8 0.84 0.92")};
+  blk.forEach(function(x,q){drawRow(x,q,q===0)});
+  yc+=10}
+ var n=pages.length,objs=[];
+ objs[1]="<< /Type /Catalog /Pages 2 0 R >>";
+ var kids=[];pages.forEach(function(p,pi){kids.push((5+2*pi)+" 0 R")});
+ objs[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+n+" >>";
+ objs[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";objs[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+ pages.forEach(function(p,pi){ops=p;txt(M,H-26,"MPL Auction  -  Page "+(pi+1)+" of "+n,8.5,false,GR);var c=p.join("\n")+"\n";
+  objs[5+2*pi]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+(6+2*pi)+" 0 R >>";
+  objs[6+2*pi]="<< /Length "+c.length+" >>\nstream\n"+c+"endstream"});
+ var out="%PDF-1.4\n",off=[];
+ for(var q2=1;q2<objs.length;q2++){off[q2]=out.length;out+=q2+" 0 obj\n"+objs[q2]+"\nendobj\n"}
+ var xr=out.length;out+="xref\n0 "+objs.length+"\n0000000000 65535 f \n";
+ for(var q3=1;q3<objs.length;q3++)out+=("0000000000"+off[q3]).slice(-10)+" 00000 n \n";
+ out+="trailer\n<< /Size "+objs.length+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF";
+ var u=new Uint8Array(out.length);for(var q4=0;q4<out.length;q4++)u[q4]=out.charCodeAt(q4)&255;return u}
+function dlFile(name,title,rows){try{var blob=new Blob([pdfBytes(title,rows)],{type:"application/pdf"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(a.href)},800);toast("Downloading "+name+". If nothing downloads, open the Netlify link or the saved index.html file.")}catch(e){toast("Download is not available here. Open the Netlify link or the saved index.html file.")}}
+function dlRows(k){var R=[];
+ if(k==="p"){var av={};availIdx().forEach(function(i){av[i]=1});
+  R.push(["ID","Player name","Player type","Aadhar","Status","Team","Price"]);
+  S.players.forEach(function(p,i){var st="Sold",tm="",pr="",pu=S.purchases.filter(function(x){return same(p,x)})[0];
+   if(av[i])st="Available";else if(S.selected&&same(p,S.selected))st="Selected (in Auction)";else if(!pu)st="ICON player";
+   if(pu&&st==="Sold"){tm=pu.team;pr=pu.price}R.push([i+1,p.name,p.role||"",fa(p.aadhar),st,tm,pr])});
+  R.push([]);R.push(["ICON players"]);R.push(["Name","Team","Player type"]);(S.icons||[]).forEach(function(x){R.push([x.name,x.team,x.role||""])})}
+ if(k==="a"){R.push(["No.","Player","Player type","Aadhar","Team","Price"]);S.purchases.forEach(function(p,i){R.push([i+1,p.name,p.role||"",fa(p.aadhar),p.team,p.price])})}
+ if(k==="f"){R.push(["Team","Owner","Member","Name","Player type","Aadhar","Price"]);
+  TEAMS.forEach(function(t,ti){if(!ACT[ti])return;if(OWN[ti])R.push([t,OWN[ti],"Owner",OWN[ti],"","",""]);
+   (S.icons||[]).filter(function(x){return x.team===t}).forEach(function(x){R.push([t,OWN[ti]||"","ICON player",x.name,x.role||"","",""])});
+   S.purchases.filter(function(p){return p.team===t}).forEach(function(p){R.push([t,OWN[ti]||"","Player",p.name,p.role||"",fa(p.aadhar),p.price])})});
+  R.push([]);R.push(["Team","Owner","Total players (incl. owner)","Spent","Remaining","Batsmen","Bowlers","All Rounders"]);
+  TEAMS.forEach(function(t,ti){if(!ACT[ti])return;var l=S.purchases.filter(function(p){return p.team===t}),ic=(S.icons||[]).filter(function(x){return x.team===t}),all=l.concat(ic),c=function(r){return all.filter(function(p){return p.role===r}).length};
+   R.push([t,OWN[ti]||"",l.length+ic.length+(OWN[ti]?1:0),spent(t),remain(t),c("Batsman"),c("Bowler"),c("All Rounder")])})}
+ if(k==="m"){var st=standings();R.push(["Points table (win = 2 points)"]);R.push(["Pos","Team","Owner","Played","Won","Lost","Tied","NR","Points","Net RR"]);
+  st.forEach(function(x,i){R.push([i+1,TEAMS[x.i],OWN[x.i]||"",x.p+"/"+x.tot,x.w,x.l,x.t,x.nr,x.pt,x.nrr.toFixed(3)])});
+  R.push([]);R.push(["Scheduled matches and who won"]);R.push(["Match","Stage","Team 1","Team 2","Status / result"]);
+  FX.forEach(function(f,i){R.push([i+1,stg(f),TEAMS[f.a],TEAMS[f.b],status(i)])});
+  R.push([]);R.push(["Semi finals and Final"]);R.push(["Stage","Teams","Status / result"]);
+  ["Semi-final 1","Semi-final 2","Final"].forEach(function(s){var i=fi(s);R.push([s,i>=0?TEAMS[FX[i].a]+" vs "+TEAMS[FX[i].b]:"Not decided yet",i>=0?status(i):""])});
+  var kf=fi("Final");if(kf>=0&&res(kf)&&winner(kf)>=0){R.push([]);R.push(["CHAMPION: "+TEAMS[winner(kf)]])}
+  R.push([]);R.push(["Notes"]);R.push([NOTES||"(none)"])}
+ if(k==="s"){R.push(["Match schedule"]);R.push(["Match","Stage","Team 1","Team 2","Venue","Date / time","Status / result"]);
+  FX.forEach(function(f,i){R.push([i+1,stg(f),TEAMS[f.a],TEAMS[f.b],f.venue||"",(f.dt||"").replace("T"," "),status(i)])});
+  FX.forEach(function(f,i){if(f.started||f.r){R.push([]);cardRows(i).forEach(function(r){R.push(r)})}})}
+ return R}
+var DLN={p:"mpl_player_list.pdf",a:"mpl_auction_purchases.pdf",f:"mpl_final_teams.pdf",m:"mpl_match_table.pdf",s:"mpl_score_and_schedule.pdf"},DLT={p:"MPL Auction - Player List",a:"MPL Auction - Purchased Players",f:"MPL Auction - Final Teams",m:"MPL Auction - Match Table",s:"MPL Auction - Score and Schedule"};
+document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-dl]"):null;if(b){var k=b.getAttribute("data-dl");dlFile(DLN[k],DLT[k],dlRows(k))}});
+var DBCFG="",DBURL="";
+var SNAP={},syncT=null,lastV=0,firstDone=0,DEFV={p:"",sel:null,pu:[],ic:[],fx:[],mn:0,nt:"",hs:[],sc:{}};
+function cs(v){if(v&&typeof v==="object"){if(Array.isArray(v))return"["+v.map(function(x){return(x===""||x===undefined)?"null":cs(x)}).join(",")+"]";return"{"+Object.keys(v).sort().filter(function(k){var x=v[k];return x!==""&&x!==null&&x!==undefined}).map(function(k){return JSON.stringify(k)+":"+cs(v[k])}).join(",")+"}"}return JSON.stringify(v===undefined?null:v)}
+function syncData(){return{p:S.players.map(function(p){return p.name+"|"+p.aadhar+"|"+(p.role||"")}).join("\n"),sel:S.selected,pu:S.purchases,ic:S.icons,tm:TEAMS,ow:OWN,ac:ACT,fx:FX,mn:MN,nt:NOTES,hs:HIST,sc:SC,ov:OVN,mb:MOB}}
+function setSync(st){$("sst").textContent=st==="ok"?"● Live: shared database connected":(st==="err"?"● Shared database not reachable - working on this device, will retry":(st==="pending"?"● Connecting to the shared database...":"○ Saved on this device only (no shared database connected)"))}
+function applyKey(k,v){if(k==="p")S.players=unpack(v||"");else if(k==="sel")S.selected=v||null;else if(k==="pu")S.purchases=v||[];else if(k==="ic")S.icons=v||[];else if(k==="tm"){if(v&&v.length===10)TEAMS=v}else if(k==="ow"){if(v&&v.length===10)OWN=v}else if(k==="ac"){if(v&&v.length===10)ACT=v}else if(k==="fx")FX=v||[];else if(k==="mn")MN=v||0;else if(k==="nt")NOTES=v||"";else if(k==="hs")HIST=v||[];else if(k==="sc")SC=v||{};else if(k==="ov")OVN=v||0;else if(k==="mb")MOB=v||0}
+function syncSoon(){if(!DBURL)return;clearTimeout(syncT);syncT=setTimeout(syncPush,500)}
+function syncPush(){if(!DBURL)return Promise.resolve();var d=syncData(),ch={},n=0;
+ Object.keys(d).forEach(function(k){if(cs(d[k])!==SNAP[k]){ch[k]=d[k];n++}});
+ if(!n)return Promise.resolve();ch._v=Date.now()*1000+Math.floor(Math.random()*1000);
+ return fetch(DBURL+"/mpl.json",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(ch)}).then(function(r){if(!r.ok)throw 0;
+  Object.keys(ch).forEach(function(k){if(k!=="_v")SNAP[k]=cs(d[k])});setSync("ok")}).catch(function(){setSync("err")})}
+function syncPull(force){if(!DBURL)return Promise.resolve();
+ return fetch(DBURL+"/mpl/_v.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(v){
+  if(!force&&firstDone&&v===lastV){setSync("ok");return}
+  return fetch(DBURL+"/mpl.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(R){R=R||{};
+   if(!firstDone&&!R._v){firstDone=1;SNAP={};return syncPush()}
+   var d=syncData(),chg=false;
+   Object.keys(d).forEach(function(k){var rv=R[k],nul=(rv===undefined||rv===null);if(!nul&&(k==="tm"||k==="ow"||k==="ac")&&!Array.isArray(rv)&&typeof rv==="object"){var fa2=[];for(var qi=0;qi<10;qi++)fa2[qi]=rv[qi]===undefined?(k==="ac"?false:""):rv[qi];rv=fa2}
+    if(nul&&(k==="tm"||k==="ow"||k==="ac"))return;
+    var rn=nul?DEFV[k]:rv,rc=cs(rn),lc=cs(d[k]);
+    if(rc===lc){SNAP[k]=rc;return}
+    if(firstDone&&lc!==SNAP[k])return;
+    applyKey(k,rn);SNAP[k]=rc;chg=true});
+   firstDone=1;lastV=R._v||0;setSync("ok");if(chg){save();render()}})}).catch(function(){setSync("err")})}
+$("dbu").value=DBURL;
+$("dbc").onclick=function(){if(needOrg())return;var u=$("dbu").value.trim().replace(/\.json.*$/,"").replace(/\/+$/,"");
+ if(u&&!/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/i.test(u)){$("dbm").textContent="That does not look like a Firebase Realtime Database address. It should start with https:// and end with firebaseio.com or firebasedatabase.app.";return}
+ DBURL=u;try{localStorage.setItem("mpl_db",u)}catch(e){}SNAP={};firstDone=0;lastV=0;
+ if(!u){setSync("none");$("dbm").textContent="Disconnected. Data stays on this device only.";return}
+ setSync("pending");$("dbm").textContent="Connecting...";syncPull(true).then(function(){$("dbm").textContent="Done. The status line at the top shows if it is connected."})};
+setInterval(function(){syncPull(false)},5000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)syncPull(false)});
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}})}
+render();
+if(DBURL){setSync("pending");syncPull(true)}else setSync("none");
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="mpl-supabase.js"></script>
+</body></html>
